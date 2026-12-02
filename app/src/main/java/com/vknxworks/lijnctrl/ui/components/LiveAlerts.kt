@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -67,9 +68,9 @@ fun LiveAlertCard(alert: RtAlert, language: MessageLanguage, modifier: Modifier 
     Surface(
         modifier.fillMaxWidth(),
         shape = CtrlShapes.Card,
-        color = CtrlColors.Surface,
+        color = Color.Transparent,
         contentColor = cs.onSurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, cs.error.copy(alpha = 0.45f)),
+        border = null),
     ) {
         Column(
             Modifier.then(if (body != null) Modifier.clickable { expanded = !expanded } else Modifier).padding(horizontal = 16.dp, vertical = 12.dp),

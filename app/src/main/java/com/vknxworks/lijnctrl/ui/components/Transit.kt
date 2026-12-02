@@ -285,9 +285,9 @@ fun DisruptionBanner(item: Disruption, lines: Map<String, LineInfo>, modifier: M
     Surface(
         modifier.fillMaxWidth(),
         shape = CtrlShapes.Card,
-        color = CtrlColors.Surface,
+        color = Color.Transparent,
         contentColor = cs.onSurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, cs.error.copy(alpha = 0.45f)),
+        border = null),
     ) {
         Column(
             Modifier.clickable(onClickLabel = action) { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -503,9 +503,9 @@ fun DisruptionCard(item: Disruption, lines: Map<String, LineInfo>, modifier: Mod
     Surface(
         modifier.fillMaxWidth(),
         shape = CtrlShapes.Card,
-        color = CtrlColors.Surface,
+        color = Color.Transparent,
         contentColor = cs.onSurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, cs.error.copy(alpha = 0.45f)),
+        border = null),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

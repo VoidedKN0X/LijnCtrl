@@ -183,7 +183,7 @@ fun Group(
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = if (padded) Gutter else 0.dp, vertical = 10.dp)) {
         if (title != null) {
-            CtrlLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 8.dp))
         }
         CtrlCard {
             DividedColumn(Modifier.fillMaxWidth(), content = content)
@@ -193,7 +193,7 @@ fun Group(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
             )
         }
     }

@@ -66,17 +66,7 @@ import com.vknxworks.lijnctrl.ui.theme.CtrlType
 /** "LIJN/CTRL": the app's wordmark, with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier, name: String = "LIJN") {
-    Text(
-        buildAnnotatedString {
-            append(name)
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append("CTRL")
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.OnBackground,
-        modifier = modifier,
-        maxLines = 1,
-    )
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
 /** Mono, uppercase section label ("PRIVACY", "STOP 200553"). */
@@ -119,9 +109,9 @@ fun CtrlCard(
 ) {
     Surface(
         shape = CtrlShapes.Card,
-        color = CtrlColors.Surface,
+        color = Color.Transparent,
         contentColor = CtrlColors.OnBackground,
-        border = border,
+        border = null,
         modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clip(CtrlShapes.Card).clickable(onClick = onClick) else Modifier),
     ) {
         Column(content = content)
@@ -137,11 +127,11 @@ fun CtrlHeroCard(
 ) {
     Surface(
         shape = CtrlShapes.Hero,
-        color = CtrlColors.Accent,
-        contentColor = CtrlColors.OnAccent,
+        color = Color.Transparent,
+        contentColor = CtrlColors.Text,
         modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clip(CtrlShapes.Hero).clickable(onClick = onClick) else Modifier),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
 }
 

@@ -465,4 +465,7 @@
     <string name="occupancy_full">Voll</string>
     <string name="occupancy_not_boarding">Nimmt keine Fahrgäste auf</string>
     <string name="live_alert_source">Live-Feed von De Lijn</string>
+    <string name="pulse_appearance">Darstellung</string>
+    <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
+    <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
 </resources>

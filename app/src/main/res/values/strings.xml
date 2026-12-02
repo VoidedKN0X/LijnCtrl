@@ -500,4 +500,7 @@
     <string name="occupancy_full">Full</string>
     <string name="occupancy_not_boarding">Not taking passengers</string>
     <string name="live_alert_source">De Lijn live feed</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

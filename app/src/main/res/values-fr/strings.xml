@@ -465,4 +465,7 @@
     <string name="occupancy_full">Complet</string>
     <string name="occupancy_not_boarding">Ne prend pas de passagers</string>
     <string name="live_alert_source">Flux en direct De Lijn</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>
