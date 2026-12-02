@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.components
 
+import com.vknxworks.lijnctrl.ui.theme.PulseColors
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -81,7 +82,7 @@ fun CtrlWordmark(modifier: Modifier = Modifier, name: String = "LIJN") {
 /** Mono, uppercase section label ("PRIVACY", "STOP 200553"). */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 
 /** A 44dp square button (back, close, refresh): surface fill and a hairline border. */
@@ -157,7 +158,7 @@ fun StatusDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp) {
 @Composable
 fun CtrlSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val knobX by animateDpAsState(if (checked) 20.dp else 0.dp, label = "knob")
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
@@ -182,7 +183,7 @@ fun CtrlSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
             Modifier
                 .offset(x = knobX)
                 .size(24.dp)
-                .clip(RoundedCornerShape(7.dp))
+                .clip(RoundedCornerShape(percent = 50))
                 .background(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchOffKnob),
         )
     }
@@ -202,7 +203,7 @@ fun CtrlButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 56.dp),
-        shape = CtrlShapes.Button,
+        shape = RoundedCornerShape(percent = 50),
         colors = colors,
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     ) {
@@ -276,19 +277,19 @@ fun CtrlChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Un
         onClick = onClick,
         label = label,
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(percent = 50),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = CtrlColors.Surface,
             labelColor = CtrlColors.OnBackground,
-            selectedContainerColor = CtrlColors.Accent,
-            selectedLabelColor = CtrlColors.OnAccent,
-            selectedLeadingIconColor = CtrlColors.OnAccent,
+            selectedContainerColor = PulseColors.Strong,
+            selectedLabelColor = PulseColors.OnStrong,
+            selectedLeadingIconColor = PulseColors.OnStrong,
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = selected,
             borderColor = CtrlColors.ControlOutline,
-            selectedBorderColor = CtrlColors.Accent,
+            selectedBorderColor = PulseColors.Strong,
         ),
     )
 }

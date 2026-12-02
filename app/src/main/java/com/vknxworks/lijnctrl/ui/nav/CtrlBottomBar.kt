@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.nav
 
+import com.vknxworks.lijnctrl.ui.theme.PulseColors
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -74,7 +75,7 @@ fun CtrlBottomBar(
                 Modifier
                     .height(48.dp)
                     .clip(ItemShape)
-                    .background(if (selected) CtrlColors.Accent else CtrlColors.Surface.copy(alpha = 0f))
+                    .background(if (selected) PulseColors.Strong else CtrlColors.Surface.copy(alpha = 0f))
                     .selectable(
                         selected = selected,
                         onClick = {
@@ -92,13 +93,13 @@ fun CtrlBottomBar(
                 horizontalArrangement = Arrangement.Center,
             ) {
                 if (selected) {
-                    Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = CtrlColors.OnAccent)
+                    Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.OnStrong)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         label,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = CtrlColors.OnAccent,
+                        color = PulseColors.OnStrong,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

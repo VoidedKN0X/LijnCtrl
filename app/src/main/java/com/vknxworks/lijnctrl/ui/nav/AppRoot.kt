@@ -1,5 +1,7 @@
 package com.vknxworks.lijnctrl.ui.nav
 
+import com.vknxworks.lijnctrl.ui.theme.pulseGlow
+import com.vknxworks.lijnctrl.ui.theme.LocalCtrlColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -187,7 +189,7 @@ private fun MainScaffold() {
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
             if (maxWidth >= 600.dp) {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {

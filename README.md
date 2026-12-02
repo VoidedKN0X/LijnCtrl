@@ -176,7 +176,7 @@ Found a security problem? Please don't open a public issue; see [SECURITY.md](SE
 
 ## The Ctrl series
 
-Native Android apps for self-hosted services and everyday tools, all with the same dark Ctrl / Signal design.
+Native Android apps for self-hosted services and everyday tools, all with the same dark Ctrl / Pulse design.
 
 | App | What it's for |
 | --- | --- |
@@ -222,4 +222,4 @@ Native Android apps for self-hosted services and everyday tools, all with the sa
 
 LijnCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) fonts are licensed under the SIL Open Font License 1.1; see `app/src/main/assets/licenses/`. The map uses [osmdroid](https://github.com/osmdroid/osmdroid) (Apache 2.0) and map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+The [Instrument Sans](https://github.com/Instrument/instrument-sans) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) fonts are licensed under the SIL Open Font License 1.1; see `app/src/main/assets/licenses/`. The map uses [osmdroid](https://github.com/osmdroid/osmdroid) (Apache 2.0) and map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

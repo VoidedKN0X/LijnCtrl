@@ -63,7 +63,7 @@ import com.vknxworks.lijnctrl.R
 
 // ---------- Top bars ----------
 
-/** Top bar for pushed screens: a square back button and the title in Space Grotesk. No colour fill. */
+/** Top bar for pushed screens: a square back button and the title in Instrument Sans. No colour fill. */
 @Composable
 fun ScreenTopBar(
     title: String,
@@ -147,9 +147,9 @@ fun ProfileButton() {
                 .align(Alignment.BottomEnd)
                 .padding(end = 1.dp, bottom = 1.dp)
                 .size(10.dp)
-                .clip(RoundedCornerShape(3.dp))
+                .clip(RoundedCornerShape(percent = 50))
                 .background(CtrlColors.Accent)
-                .border(2.dp, CtrlColors.Background, RoundedCornerShape(3.dp)),
+                .border(2.dp, CtrlColors.Background, RoundedCornerShape(percent = 50)),
         )
     }
 }

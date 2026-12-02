@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_bg">#FF08080A</color>
+    <color name="window_bg">#000000</color>
     <color name="notification_accent">#FFB48CFF</color>
     <!-- Walking parts of the trip progress bar in the Live Update notification. -->
     <color name="notification_walk">#FF9A9AA3</color>
