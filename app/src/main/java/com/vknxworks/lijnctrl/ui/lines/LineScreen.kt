@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.lines
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -205,8 +206,9 @@ fun LineScreen(entity: String, line: String, initialDirection: String?) {
     val onRoad = live?.trips?.count { t -> t.passages.any { p -> (parseLocalTime(p.realtime) ?: parseLocalTime(p.scheduled))?.isAfter(now) == true } } ?: 0
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.line_x, info?.publicNumber ?: line)) {
                 if (mapData != null) {

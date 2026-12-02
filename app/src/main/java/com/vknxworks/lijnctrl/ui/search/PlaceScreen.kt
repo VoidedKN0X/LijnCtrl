@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.search
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -48,8 +49,9 @@ fun PlaceScreen(latitude: Double, longitude: Double, name: String, detail: Strin
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(name) {
                 val nav = com.vknxworks.lijnctrl.ui.nav.LocalNavigator.current

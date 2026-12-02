@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.components
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import com.vknxworks.lijnctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,7 +76,7 @@ fun ScreenTopBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(CtrlColors.Background)
+            .pulseBackground()
             .windowInsetsPadding(WindowInsets.statusBars)
             .heightIn(min = 68.dp)
             .padding(start = Gutter, end = 8.dp, top = 8.dp, bottom = 8.dp),

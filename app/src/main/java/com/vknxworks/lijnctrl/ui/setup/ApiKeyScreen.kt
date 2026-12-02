@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.setup
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -139,7 +140,7 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
         }
     }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         Box(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 16.dp),

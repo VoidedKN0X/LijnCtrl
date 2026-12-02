@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.live
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -98,8 +99,9 @@ fun GtfsKeyScreen() {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.live_vehicles)) },
     ) { padding ->
         Column(

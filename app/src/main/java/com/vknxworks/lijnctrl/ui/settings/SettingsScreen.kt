@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.settings
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import com.vknxworks.lijnctrl.ui.theme.PulseAccent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
@@ -62,8 +63,9 @@ fun SettingsScreen() {
     fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(t) } }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.settings)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {

@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.plan
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
@@ -725,8 +726,9 @@ fun RouteMapScreen(index: Int) {
     if (selected !in results.indices) selected = 0
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.route_map)) },
     ) { padding ->
         val journey = results.getOrNull(selected)

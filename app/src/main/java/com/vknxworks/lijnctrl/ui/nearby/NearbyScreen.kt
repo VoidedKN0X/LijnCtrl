@@ -133,7 +133,7 @@ fun NearbyScreen() {
             sheetShape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
             sheetShadowElevation = 0.dp,
             sheetTonalElevation = 0.dp,
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             sheetContent = {
                 Column(Modifier.fillMaxWidth().fillMaxHeight(0.85f).padding(bottom = clearance)) {
                     com.vknxworks.lijnctrl.ui.components.CtrlLabel(

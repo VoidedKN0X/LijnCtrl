@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.lock
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
@@ -644,7 +645,7 @@ private fun PinPadScreen(
     }
     // No other app's floating window over the PIN pad, and no reading it by apps that aren't accessibility tools.
     GuardedScreen(sensitive = true)
-    Surface(Modifier.fillMaxSize().blockTouches(), color = CtrlColors.Background) {
+    Surface(Modifier.fillMaxSize().blockTouches().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         Column(
             Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.nav
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import com.vknxworks.lijnctrl.ui.theme.PulseStatusBar
 import com.vknxworks.lijnctrl.ui.theme.pulseGlow
 import com.vknxworks.lijnctrl.ui.theme.LocalCtrlColors
@@ -89,7 +90,7 @@ fun AppRoot() {
     val keyLoaded by c.apiKey.loaded.collectAsStateWithLifecycle()
     val savedReady by c.saved.ready.collectAsStateWithLifecycle()
     val savedUnreadable by c.saved.unreadable.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         when {
             // The saved key is still being read from the phone's secure storage (a moment, right after start).
             !keyLoaded -> Unit
@@ -195,7 +196,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))

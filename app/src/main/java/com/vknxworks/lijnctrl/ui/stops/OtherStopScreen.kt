@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.stops
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -85,8 +86,9 @@ fun OtherStopScreen(stopId: String, name: String) {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(title) },
     ) { padding ->
         val l = list

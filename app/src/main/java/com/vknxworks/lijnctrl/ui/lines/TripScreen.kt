@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.lines
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.foundation.Canvas
 import androidx.compose.material.icons.automirrored.outlined.List as ListIcon
@@ -280,8 +281,9 @@ fun TripScreen(entity: String, line: String, direction: String, trip: String, da
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(destination ?: stringResource(R.string.trip)) {
                 if (fromStop != null && runsNow && planned != null && (alertSet != null || myTime?.isAfter(now) == true)) {

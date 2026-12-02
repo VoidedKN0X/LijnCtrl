@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.stops
 
+import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -156,8 +157,9 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
     val title = saved.firstOrNull { it.key == key }?.title ?: name
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(title) {
                 if (servedLines.size > 1) {
