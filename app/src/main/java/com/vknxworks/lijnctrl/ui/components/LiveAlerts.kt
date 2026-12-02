@@ -70,7 +70,7 @@ fun LiveAlertCard(alert: RtAlert, language: MessageLanguage, modifier: Modifier 
         shape = CtrlShapes.Card,
         color = Color.Transparent,
         contentColor = cs.onSurface,
-        border = null),
+        border = null,
     ) {
         Column(
             Modifier.then(if (body != null) Modifier.clickable { expanded = !expanded } else Modifier).padding(horizontal = 16.dp, vertical = 12.dp),

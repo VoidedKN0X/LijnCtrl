@@ -128,7 +128,7 @@ fun CtrlHeroCard(
     Surface(
         shape = CtrlShapes.Hero,
         color = Color.Transparent,
-        contentColor = CtrlColors.Text,
+        contentColor = CtrlColors.OnBackground,
         modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clip(CtrlShapes.Hero).clickable(onClick = onClick) else Modifier),
     ) {
         Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
