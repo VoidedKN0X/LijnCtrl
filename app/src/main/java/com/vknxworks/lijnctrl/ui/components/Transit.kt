@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.components
 
+import com.vknxworks.lijnctrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -479,7 +480,38 @@ fun NextDepartureHero(
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (accent) {
-            CtrlHeroCard(Modifier, onClick = onClick, content = body)
+            // Pulse: the minutes to the next departure inside one glowing ring that fills as it gets closer.
+            val big: String
+            val unit: String?
+            when {
+                d.cancelled -> { big = stringResource(R.string.cancelled); unit = null }
+                style == TimeStyle.CLOCK || minutes >= 60 -> { big = clockTime(d.time); unit = null }
+                minutes <= 0 -> { big = stringResource(R.string.now); unit = null }
+                else -> { big = minutes.toString(); unit = stringResource(R.string.min_unit) }
+            }
+            val delay = d.delayMinutes
+            val status = when {
+                d.cancelled -> stringResource(R.string.cancelled)
+                delay != null && delay > 0 -> stringResource(R.string.x_min_late, delay.toInt())
+                delay != null && delay < 0 -> stringResource(R.string.x_min_early, (-delay).toInt())
+                d.live -> stringResource(R.string.on_time)
+                else -> stringResource(R.string.timetable)
+            }
+            PulseRingHero(
+                value = big,
+                unit = unit?.let { " $it" },
+                label = listOfNotNull(
+                    info?.let { stringResource(if (it.isTram) R.string.tram else R.string.bus) },
+                    info?.publicNumber ?: d.line?.line,
+                ).joinToString(" "),
+                fraction = if (d.cancelled) 0f else (1f - minutes / 30f).coerceIn(0f, 1f),
+                line = d.destination.ifBlank { stringResource(R.string.unknown_destination) },
+                sub = clockTime(d.time) + ", " + status + if (d.live) ", " + stringResource(R.string.live) else "",
+                onClick = onClick,
+            )
+            if (disruptions.isNotEmpty()) {
+                DisruptionMarker(disruptions, showDisruptions, MaterialTheme.colorScheme.error) { showDisruptions = !showDisruptions }
+            }
         } else {
             androidx.compose.material3.Surface(
                 shape = CtrlShapes.Hero,

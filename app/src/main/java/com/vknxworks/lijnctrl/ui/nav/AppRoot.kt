@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.nav
 
+import com.vknxworks.lijnctrl.ui.theme.PulseStatusBar
 import com.vknxworks.lijnctrl.ui.theme.pulseGlow
 import com.vknxworks.lijnctrl.ui.theme.LocalCtrlColors
 import androidx.compose.animation.AnimatedVisibility
@@ -221,6 +222,7 @@ private fun MainScaffold() {
             } else {
                 PhoneLayout(navController, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
             }
+            PulseStatusBar(LocalCtrlColors.current.isDark)
         }
     }
 }
