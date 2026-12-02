@@ -1,5 +1,7 @@
 package com.vknxworks.lijnctrl.ui.nav
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import com.vknxworks.lijnctrl.ui.theme.PulseColors
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
@@ -56,56 +58,58 @@ fun CtrlBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .clip(BarShape)
-            .background(CtrlColors.Surface.copy(alpha = 0.92f))
-            .border(1.dp, CtrlColors.ControlOutline, BarShape)
-            .padding(horizontal = 8.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items.forEachIndexed { i, item ->
-            val selected = i == selectedIndex
-            val label = stringResource(item.label)
-            Row(
-                Modifier
-                    .height(48.dp)
-                    .clip(ItemShape)
-                    .background(if (selected) PulseColors.Strong else CtrlColors.Surface.copy(alpha = 0f))
-                    .selectable(
-                        selected = selected,
-                        onClick = {
-                            if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onSelect(i)
-                        },
-                        role = Role.Tab,
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = ripple(bounded = true),
-                    )
-                    .semantics { contentDescription = label }
-                    .animateContentSize()
-                    .padding(horizontal = if (selected) 16.dp else 0.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                if (selected) {
-                    Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.OnStrong)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        label,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = PulseColors.OnStrong,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                } else {
-                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        Icon(item.icon, null, Modifier.size(22.dp), tint = CtrlColors.Muted)
+    // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
+    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier
+                .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .height(60.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(PulseColors.Bar)
+                .padding(horizontal = 6.dp)
+                .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            items.forEachIndexed { i, item ->
+                val selected = i == selectedIndex
+                val label = stringResource(item.label)
+                Row(
+                    Modifier
+                        .height(48.dp)
+                        .clip(ItemShape)
+                        .background(if (selected) PulseColors.Strong else CtrlColors.Surface.copy(alpha = 0f))
+                        .selectable(
+                            selected = selected,
+                            onClick = {
+                                if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelect(i)
+                            },
+                            role = Role.Tab,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = ripple(bounded = true),
+                        )
+                        .semantics { contentDescription = label }
+                        .animateContentSize()
+                        .padding(horizontal = if (selected) 16.dp else 0.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    if (selected) {
+                        Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.OnStrong)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = PulseColors.OnStrong,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    } else {
+                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            Icon(item.icon, null, Modifier.size(22.dp), tint = CtrlColors.Muted)
+                        }
                     }
                 }
             }

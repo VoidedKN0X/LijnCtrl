@@ -204,14 +204,8 @@ private fun scheme(c: CtrlPalette): ColorScheme {
     )
 }
 
-private fun instrumentSans(weight: Int) = Font(
-    R.font.instrument_sans,
-    FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)
-
-/** Instrument Sans (variable, SIL OFL 1.1): every piece of UI text and the headings. */
-val InstrumentSans = FontFamily(instrumentSans(400), instrumentSans(500), instrumentSans(600), instrumentSans(700))
+/** The phone's own system font (Roboto, or the manufacturer's): all UI text and headings. */
+val SystemSans: FontFamily = FontFamily.Default
 
 /** JetBrains Mono (SIL OFL 1.1): numbers, times, data readouts, section labels and the wordmark. */
 val JetBrainsMono = FontFamily(
@@ -221,7 +215,7 @@ val JetBrainsMono = FontFamily(
 )
 
 private fun style(size: Int, line: Int, weight: Int, tracking: Double = 0.0) = TextStyle(
-    fontFamily = InstrumentSans,
+    fontFamily = SystemSans,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = FontWeight(weight),
@@ -250,27 +244,27 @@ private val AppTypography = Typography(
 object CtrlType {
     /** Section headers: mono, uppercase (call .uppercase()), tracked out, muted. */
     val Label = TextStyle(
-        fontFamily = InstrumentSans,
+        fontFamily = SystemSans,
         fontSize = 11.sp,
         lineHeight = 14.sp,
         fontWeight = FontWeight.Medium,
         letterSpacing = 0.em,
     )
     val Wordmark = TextStyle(
-        fontFamily = InstrumentSans,
+        fontFamily = SystemSans,
         fontSize = 13.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 0.em,
     )
     /** Small data: stop numbers, clock times next to a countdown, "LIVE". */
-    val Data = TextStyle(fontFamily = InstrumentSans, fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium)
-    val DataSmall = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
+    val Data = TextStyle(fontFamily = SystemSans, fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium)
+    val DataSmall = TextStyle(fontFamily = SystemSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
     /** A time or count in a list row. */
-    val Readout = TextStyle(fontFamily = InstrumentSans, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em)
+    val Readout = TextStyle(fontFamily = SystemSans, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em)
     /** The big countdown on a hero card. */
-    val Countdown = TextStyle(fontFamily = InstrumentSans, fontSize = 72.sp, lineHeight = 68.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.06).em)
-    val Key = TextStyle(fontFamily = InstrumentSans, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium)
+    val Countdown = TextStyle(fontFamily = SystemSans, fontSize = 72.sp, lineHeight = 68.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.06).em)
+    val Key = TextStyle(fontFamily = SystemSans, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium)
 }
 
 private val AppShapes = Shapes(
