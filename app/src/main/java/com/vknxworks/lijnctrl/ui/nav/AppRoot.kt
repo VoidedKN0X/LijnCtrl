@@ -90,7 +90,7 @@ fun AppRoot() {
     val keyLoaded by c.apiKey.loaded.collectAsStateWithLifecycle()
     val savedReady by c.saved.ready.collectAsStateWithLifecycle()
     val savedUnreadable by c.saved.unreadable.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         when {
             // The saved key is still being read from the phone's secure storage (a moment, right after start).
             !keyLoaded -> Unit
@@ -196,7 +196,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))

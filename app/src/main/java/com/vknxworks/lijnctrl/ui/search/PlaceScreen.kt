@@ -51,7 +51,7 @@ fun PlaceScreen(latitude: Double, longitude: Double, name: String, detail: Strin
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
             ScreenTopBar(name) {
                 val nav = com.vknxworks.lijnctrl.ui.nav.LocalNavigator.current
