@@ -1,4 +1,7 @@
 package com.vknxworks.lijnctrl.ui.components
+import com.vknxworks.lijnctrl.ui.theme.IslandShapes
+import com.vknxworks.lijnctrl.ui.theme.islandToggle
+import com.vknxworks.lijnctrl.ui.theme.glass
 
 import com.vknxworks.lijnctrl.ui.theme.PulseColors
 import androidx.compose.animation.core.animateDpAsState
@@ -108,11 +111,11 @@ fun CtrlCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        shape = CtrlShapes.Card,
+        shape = IslandShapes.Island,
         color = Color.Transparent,
         contentColor = CtrlColors.OnBackground,
         border = null,
-        modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clip(CtrlShapes.Card).clickable(onClick = onClick) else Modifier),
+        modifier = modifier.glass().fillMaxWidth().then(if (onClick != null) Modifier.clip(CtrlShapes.Card).clickable(onClick = onClick) else Modifier),
     ) {
         Column(content = content)
     }
@@ -147,7 +150,7 @@ fun StatusDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp) {
  */
 @Composable
 fun CtrlSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val knobX by animateDpAsState(if (checked) 20.dp else 0.dp, label = "knob")
+    val knobX by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "knob")
     val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier
@@ -162,7 +165,7 @@ fun CtrlSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
                         role = Role.Switch,
                         interactionSource = remember { MutableInteractionSource() },
                         indication = ripple(bounded = true),
-                        onValueChange = onCheckedChange,
+                        onValueChange = islandToggle(onCheckedChange),
                     )
                 } else Modifier,
             )
@@ -174,7 +177,7 @@ fun CtrlSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
                 .offset(x = knobX)
                 .size(24.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchOffKnob),
+                .background(if (checked) Color.White else CtrlColors.SwitchOffKnob),
         )
     }
 }

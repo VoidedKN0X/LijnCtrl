@@ -1,4 +1,5 @@
 package com.vknxworks.lijnctrl.ui.nav
+import com.vknxworks.lijnctrl.ui.theme.islandSource
 
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import com.vknxworks.lijnctrl.ui.theme.PulseStatusBar
@@ -273,7 +274,7 @@ private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, sel
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = StopsRoute) {
+    NavHost(navController, startDestination = StopsRoute, modifier = Modifier.islandSource()) {
         composable<StopsRoute> { StopsScreen() }
         composable<NearbyRoute> { NearbyScreen() }
         composable<SearchRoute> { SearchScreen() }

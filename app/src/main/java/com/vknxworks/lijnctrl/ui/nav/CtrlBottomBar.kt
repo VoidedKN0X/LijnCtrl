@@ -1,4 +1,5 @@
 package com.vknxworks.lijnctrl.ui.nav
+import com.vknxworks.lijnctrl.ui.theme.islandBar
 
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -65,7 +66,7 @@ fun CtrlBottomBar(
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(PulseColors.Bar)
+                .islandBar()
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
@@ -78,7 +79,7 @@ fun CtrlBottomBar(
                     Modifier
                         .height(48.dp)
                         .clip(ItemShape)
-                        .background(if (selected) PulseColors.Strong else CtrlColors.Surface.copy(alpha = 0f))
+                        .background(if (selected) PulseColors.TabFill else CtrlColors.Surface.copy(alpha = 0f))
                         .selectable(
                             selected = selected,
                             onClick = {
@@ -96,13 +97,13 @@ fun CtrlBottomBar(
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     if (selected) {
-                        Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.OnStrong)
+                        Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.TabInk)
                         Spacer(Modifier.width(8.dp))
                         Text(
                             label,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = PulseColors.OnStrong,
+                            color = PulseColors.TabInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
