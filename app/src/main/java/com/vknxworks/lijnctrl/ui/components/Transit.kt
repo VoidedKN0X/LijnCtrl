@@ -356,7 +356,8 @@ fun DepartureTime(d: Departure, now: Instant, style: TimeStyle, compact: Boolean
             delay == null -> stringResource(R.string.timetable)
             delay >= 1 -> stringResource(R.string.x_min_late, delay.toInt())
             delay <= -1 -> stringResource(R.string.x_min_early, (-delay).toInt())
-            else -> stringResource(R.string.on_time)
+            // Easter egg: live times that are spot on get a little wow.
+            else -> stringResource(R.string.on_time) + " · " + stringResource(R.string.egg_wow)
         }
         val subColor = when {
             delay != null && delay >= 3 -> cs.error
