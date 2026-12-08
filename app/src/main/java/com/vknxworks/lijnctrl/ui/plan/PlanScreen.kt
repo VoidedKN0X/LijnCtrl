@@ -218,6 +218,30 @@ fun PlanScreen() {
                     }
                 }
             }
+            // Between Home and Work, either way, leaving now: shown once both are saved.
+            val h = home
+            val w = work
+            if (h != null && w != null) {
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(h to w, w to h).forEachIndexed { i, (a, b) ->
+                            BetweenPlaces(
+                                label = stringResource(if (i == 0) R.string.home_to_work else R.string.work_to_home),
+                                detail = "${a.name} → ${b.name}",
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                s.from = a.toPoint()
+                                s.to = b.toPoint()
+                                s.mode = TimeMode.NOW
+                                s.time = null
+                                s.results = null
+                                s.error = null
+                                if (settings.useTransitous) planChecked()
+                            }
+                        }
+                    }
+                }
+            }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimeMode.entries.forEach { m ->
@@ -439,6 +463,33 @@ private fun QuickPlace(
                 androidx.compose.material3.DropdownMenuItem(colors = com.vknxworks.lijnctrl.ui.components.ctrlMenuItemColors(),
                     text = { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) },
                     onClick = { menu = false; onRemove() },
+                )
+            }
+        }
+    }
+}
+
+/** "Home → Work" or "Work → Home": tap to plan between your two saved places, leaving now. */
+@Composable
+private fun BetweenPlaces(label: String, detail: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card,
+        color = MaterialTheme.colorScheme.surface,
+        border = com.vknxworks.lijnctrl.ui.theme.CardBorder,
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Directions, null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

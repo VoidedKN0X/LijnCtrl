@@ -4,6 +4,13 @@ What changed in each LijnCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.30.0 (2026-12-08)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+- **Home → Work and Work → Home.** Once both Home and Work are set, the Plan tab shows a second row under **Go home** and **Go to work** with **Home → Work** and **Work → Home**. One tap plans that route straight away, leaving now, from one saved place to the other (not from where you are). Each button shows both place names, so you can see which way it goes. Available in English, Dutch, French and German.
+
 ## v0.29.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

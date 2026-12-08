@@ -467,4 +467,6 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_wow">wauw ✨</string>
+    <string name="home_to_work">Thuis → Werk</string>
+    <string name="work_to_home">Werk → Thuis</string>
 </resources>

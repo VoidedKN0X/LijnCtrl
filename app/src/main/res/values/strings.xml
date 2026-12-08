@@ -507,4 +507,6 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <!-- Easter eggs -->
     <string name="egg_wow">wow ✨</string>
+    <string name="home_to_work">Home → Work</string>
+    <string name="work_to_home">Work → Home</string>
 </resources>

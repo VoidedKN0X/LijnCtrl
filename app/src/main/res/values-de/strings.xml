@@ -472,4 +472,6 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_wow">wow ✨</string>
+    <string name="home_to_work">Zuhause → Arbeit</string>
+    <string name="work_to_home">Arbeit → Zuhause</string>
 </resources>

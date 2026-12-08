@@ -472,4 +472,6 @@
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
     <!-- Easter eggs -->
     <string name="egg_wow">waouh ✨</string>
+    <string name="home_to_work">Maison → Travail</string>
+    <string name="work_to_home">Travail → Maison</string>
 </resources>
