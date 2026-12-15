@@ -49,7 +49,11 @@ class MainActivity : ComponentActivity() {
         // Recents shows a blank card until the settings are read (then "Hide in recent apps" decides).
         setRecentsScreenshotEnabled(false)
         // A "Go home" / "Go to work" shortcut; picked up once the app's screens are shown.
-        if (savedInstanceState == null) com.vknxworks.lijnctrl.ui.nav.LaunchRequests.handle(this, intent)
+        handledIntents = savedInstanceState?.getStringArrayList("handled_intents").orEmpty()
+        if (savedInstanceState == null || isNewIntent(intent)) {
+            markHandled(intent)
+            com.vknxworks.lijnctrl.ui.nav.LaunchRequests.handle(this, intent)
+        }
         val c = container
         // The launcher shortcuts are handed to Android in the background, not while the first screen is being set up.
         c.appScope.launch { com.vknxworks.lijnctrl.ui.plan.Shortcuts.publish(applicationContext) }
@@ -89,7 +93,31 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        markHandled(intent)
         setIntent(intent)
         com.vknxworks.lijnctrl.ui.nav.LaunchRequests.handle(this, intent)
+    }
+
+    // Intents already taken, kept across process death: a task whose process Android ended in the background comes
+    // back with the intent that reopened it (a notification, a shortcut, a link) as its own, and that one must be
+    // taken; one taken before the process ended must not be taken twice. Only a hash of each is kept.
+    private var handledIntents: List<String> = emptyList()
+
+    private fun intentKey(i: android.content.Intent): String {
+        val raw = listOf(i.action, i.dataString, i.type, i.extras?.keySet()?.sorted()?.joinToString(",") { k -> "$k=${i.extras?.get(k)}" })
+            .joinToString("|")
+        return java.security.MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+
+    private fun isNewIntent(i: android.content.Intent?): Boolean =
+        i?.action != null && i.action != android.content.Intent.ACTION_MAIN && intentKey(i) !in handledIntents
+
+    private fun markHandled(i: android.content.Intent?) {
+        if (i != null) handledIntents = (handledIntents - intentKey(i) + intentKey(i)).takeLast(10)
+    }
+
+    override fun onSaveInstanceState(outState: android.os.Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList("handled_intents", ArrayList(handledIntents))
     }
 }

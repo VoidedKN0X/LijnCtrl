@@ -238,4 +238,4 @@ Native apps for self-hosted services and everyday tools, all with the same dark 
 
 LijnCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is licensed under the SIL Open Font License 1.1; see `app/src/main/assets/licenses/`. The map uses [osmdroid](https://github.com/osmdroid/osmdroid) (Apache 2.0) and map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+LijnCtrl bundles no fonts: it uses your phone's own fonts. The map uses [osmdroid](https://github.com/osmdroid/osmdroid) (Apache 2.0) and map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

@@ -1,4 +1,7 @@
 package com.vknxworks.lijnctrl.ui.live
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDataType
+import androidx.compose.ui.autofill.ContentDataType
 
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.content.Intent
@@ -153,7 +156,7 @@ fun GtfsKeyScreen() {
                 supportingText = { Text(error ?: stringResource(R.string.key_stored_note)) },
                 shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Control,
                 colors = com.vknxworks.lijnctrl.ui.components.ctrlFieldColors(),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDataType = ContentDataType.None },
             )
             PillButton(
                 if (checking) stringResource(R.string.checking_key) else stringResource(R.string.check_and_save),

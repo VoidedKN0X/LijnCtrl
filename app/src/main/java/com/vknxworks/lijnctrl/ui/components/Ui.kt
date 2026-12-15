@@ -210,6 +210,7 @@ fun GroupRow(
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
+    subtitleMaxLines: Int = 3,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     // Inside a [Group], rows are separated by hairlines.
@@ -234,7 +235,7 @@ fun GroupRow(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 3,
+                        maxLines = subtitleMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -250,7 +251,7 @@ fun GroupRow(
 
 @Composable
 fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon: ImageVector? = null, onChange: (Boolean) -> Unit) {
-    GroupRow(title, subtitle, icon, onClick = { onChange(!checked) }) {
+    GroupRow(title, subtitle, icon, onClick = { onChange(!checked) }, subtitleMaxLines = Int.MAX_VALUE) {
         // The row handles the tap; the switch itself is announced as a switch with its state.
         CtrlSwitch(checked, onCheckedChange = onChange)
     }

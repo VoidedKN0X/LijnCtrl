@@ -1,4 +1,7 @@
 package com.vknxworks.lijnctrl.ui.setup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDataType
+import androidx.compose.ui.autofill.ContentDataType
 
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.content.Intent
@@ -208,7 +211,7 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
                         supportingText = { Text(error ?: stringResource(R.string.key_stored_note)) },
                         shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Control,
                         colors = com.vknxworks.lijnctrl.ui.components.ctrlFieldColors(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().semantics { contentDataType = ContentDataType.None },
                     )
                     if (firstRun) {
                         Spacer(Modifier.height(8.dp))
@@ -240,7 +243,7 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
                                     supportingText = { gtfsError?.let { Text(it) } },
                                     shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Control,
                                     colors = com.vknxworks.lijnctrl.ui.components.ctrlFieldColors(),
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().semantics { contentDataType = ContentDataType.None },
                                 )
                             }
                         }
