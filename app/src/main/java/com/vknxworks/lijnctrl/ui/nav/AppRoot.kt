@@ -253,7 +253,7 @@ private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, sel
                     .fillMaxWidth()
                     .onSizeChanged { overlayHeight = with(density) { it.height.toDp() } }
                     .navigationBarsPadding()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                    .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 AnimatedVisibility(
