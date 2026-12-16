@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.stops
 
+import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -140,10 +141,10 @@ fun TimetableScreen(entity: String, number: String, name: String?) {
             }
             val err = error
             when {
-                err != null -> item { ErrorView(err, Modifier.height(320.dp)) { attempt++ } }
+                err != null -> item { ErrorView(err, Modifier.heightIn(min = 320.dp)) { attempt++ } }
                 list == null -> item { LoadingView(Modifier.height(320.dp)) }
                 shown.isEmpty() -> item {
-                    MessageView(Icons.Outlined.EventBusy, stringResource(R.string.no_departures_this_day), stringResource(R.string.no_departures_this_day_body), Modifier.height(320.dp))
+                    MessageView(Icons.Outlined.EventBusy, stringResource(R.string.no_departures_this_day), stringResource(R.string.no_departures_this_day_body), Modifier.heightIn(min = 320.dp))
                 }
                 else -> byHour.keys.sorted().forEach { hour ->
                     item(key = "h$hour") {

@@ -271,7 +271,7 @@ fun <T> GroupChoice(
     val current = options.firstOrNull { it.first == selected }?.second ?: fallbackLabel
     GroupRow(title, icon = icon, onClick = { open = true }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(current, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1)
+            Text(current, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -370,7 +370,7 @@ fun RoundAction(
             label,
             style = MaterialTheme.typography.labelMedium,
             color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }

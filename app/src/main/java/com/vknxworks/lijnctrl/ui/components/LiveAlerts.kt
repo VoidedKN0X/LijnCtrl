@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vknxworks.lijnctrl.R
 import com.vknxworks.lijnctrl.data.live.RtAlert
@@ -84,7 +85,7 @@ fun LiveAlertCard(alert: RtAlert, language: MessageLanguage, modifier: Modifier 
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f),
-                    maxLines = if (expanded) Int.MAX_VALUE else 2,
+                    maxLines = if (expanded) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (expanded && body != null && header != null) {

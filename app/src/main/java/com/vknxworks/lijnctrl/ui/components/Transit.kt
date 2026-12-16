@@ -150,7 +150,7 @@ fun LineBadge(info: LineInfo?, fallback: String?, modifier: Modifier = Modifier,
             label,
             color = fg,
             style = if (large) CtrlType.Readout.copy(fontSize = 16.sp, lineHeight = 20.sp) else CtrlType.Data.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-            maxLines = 1,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = (if (large) CtrlType.Readout.copy(fontSize = 16.sp, lineHeight = 20.sp) else CtrlType.Data.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)).fontSize * 0.6f, maxFontSize = (if (large) CtrlType.Readout.copy(fontSize = 16.sp, lineHeight = 20.sp) else CtrlType.Data.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)).fontSize, stepSize = 1.sp),
         )
     }
 }
@@ -254,7 +254,7 @@ fun DisruptionMarker(items: List<Disruption>, expanded: Boolean, color: Color, o
         )
         if (more > 0) {
             Spacer(Modifier.width(4.dp))
-            Text(stringResource(R.string.plus_x, more), style = CtrlType.DataSmall, color = color, maxLines = 1)
+            Text(stringResource(R.string.plus_x, more), style = CtrlType.DataSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(
             if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
@@ -369,7 +369,7 @@ fun DepartureTime(d: Departure, now: Instant, style: TimeStyle, compact: Boolean
             (if (style == TimeStyle.MINUTES && delay != null && delay != 0L) "$sub · ${clockTime(d.time)}" else sub).uppercase(),
             style = CtrlType.DataSmall,
             color = subColor,
-            maxLines = 1,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End,
         )
     }
@@ -409,7 +409,7 @@ fun NextDepartureHero(
                     .padding(horizontal = 8.dp, vertical = 3.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(info?.publicNumber ?: d.line?.line.orEmpty(), style = CtrlType.Readout.copy(fontSize = 16.sp, lineHeight = 20.sp), color = badgeText, maxLines = 1)
+                Text(info?.publicNumber ?: d.line?.line.orEmpty(), style = CtrlType.Readout.copy(fontSize = 16.sp, lineHeight = 20.sp), color = badgeText, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp, stepSize = 1.sp))
             }
             Spacer(Modifier.width(10.dp))
             Text(
@@ -445,7 +445,7 @@ fun NextDepartureHero(
                     big,
                     style = if (big.length > 5) CtrlType.Countdown.copy(fontSize = 40.sp, lineHeight = 44.sp) else CtrlType.Countdown,
                     color = ink,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = (if (big.length > 5) CtrlType.Countdown.copy(fontSize = 40.sp, lineHeight = 44.sp) else CtrlType.Countdown).fontSize * 0.6f, maxFontSize = (if (big.length > 5) CtrlType.Countdown.copy(fontSize = 40.sp, lineHeight = 44.sp) else CtrlType.Countdown).fontSize, stepSize = 1.sp),
                 )
                 if (unit != null) {
                     Text(" $unit", style = CtrlType.Readout.copy(fontSize = 20.sp, letterSpacing = 0.sp), color = inkSoft, modifier = Modifier.padding(bottom = 6.dp))

@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.stops
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -258,13 +259,13 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
                 }
                 when {
                     list == null && error == null -> item { LoadingView(Modifier.height(240.dp)) }
-                    list == null -> item { ErrorView(error.orEmpty(), Modifier.height(320.dp)) { scope.launch { loadDepartures() } } }
+                    list == null -> item { ErrorView(error.orEmpty(), Modifier.heightIn(min = 320.dp)) { scope.launch { loadDepartures() } } }
                     list.isEmpty() -> item {
                         MessageView(
                             Icons.Outlined.DepartureBoard,
                             stringResource(R.string.no_departures_soon),
                             stringResource(R.string.no_departures_soon_body),
-                            Modifier.height(320.dp),
+                            Modifier.heightIn(min = 320.dp),
                             actionLabel = stringResource(R.string.full_timetable),
                             onAction = { nav.timetable(entity, number, title) },
                         )
@@ -345,7 +346,7 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
                                     lines[id]?.description.orEmpty(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }

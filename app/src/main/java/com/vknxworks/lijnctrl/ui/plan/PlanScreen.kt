@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -348,12 +349,15 @@ fun PlanScreen() {
                     }
                 }
                 results.isEmpty() -> item {
-                    MessageView(
-                        Icons.Outlined.Directions,
-                        stringResource(R.string.no_routes_found),
-                        stringResource(R.string.no_routes_found_body_transitous),
-                        Modifier.height(300.dp),
-                    )
+                    // The list already keeps clear of the bottom bar: the message takes the height it needs.
+                    androidx.compose.runtime.CompositionLocalProvider(LocalBottomClearance provides 0.dp) {
+                        MessageView(
+                            Icons.Outlined.Directions,
+                            stringResource(R.string.no_routes_found),
+                            stringResource(R.string.no_routes_found_body_transitous),
+                            Modifier.heightIn(min = 300.dp),
+                        )
+                    }
                 }
                 else -> {
                     if (results.any { j -> j.legs.any { it.path.size >= 2 } }) {

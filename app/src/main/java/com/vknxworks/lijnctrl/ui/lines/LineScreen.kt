@@ -247,7 +247,7 @@ fun LineScreen(entity: String, line: String, initialDirection: String?) {
                             com.vknxworks.lijnctrl.ui.components.CtrlChip(
                                 selected = d.direction == direction,
                                 onClick = { selected = d.direction },
-                                label = { Text(stringResource(R.string.to_x, directionEnd(d.description) ?: d.direction.orEmpty()), maxLines = 1) },
+                                label = { Text(stringResource(R.string.to_x, directionEnd(d.description) ?: d.direction.orEmpty()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             )
                         }
                     }
@@ -290,7 +290,7 @@ fun LineScreen(entity: String, line: String, initialDirection: String?) {
                                 com.vknxworks.lijnctrl.ui.components.CtrlChip(
                                     selected = d.direction == direction,
                                     onClick = { selected = d.direction },
-                                    label = { Text(stringResource(R.string.to_x, directionEnd(d.description) ?: d.direction.orEmpty()), maxLines = 1) },
+                                    label = { Text(stringResource(R.string.to_x, directionEnd(d.description) ?: d.direction.orEmpty()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 )
                             }
                         }
@@ -346,7 +346,7 @@ private fun RouteStopRow(stop: ApiStop, first: Boolean, last: Boolean, arriving:
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
             Text(stop.name ?: stop.number, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            stop.municipality?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1) }
+            stop.municipality?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         if (arriving != null) {
             val minutes = Math.floorDiv(arriving.toEpochMilli() - now.toEpochMilli(), 60_000L)

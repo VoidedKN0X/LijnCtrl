@@ -453,7 +453,7 @@ private fun TripStopRow(s: TripStop, first: Boolean, last: Boolean, passed: Bool
                 textDecoration = if (s.cancelled) TextDecoration.LineThrough else null,
             )
             val sub = listOfNotNull(s.town, if (mine) stringResource(R.string.your_stop) else null).joinToString(" · ")
-            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1)
+            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {
