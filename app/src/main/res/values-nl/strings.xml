@@ -469,4 +469,20 @@
     <string name="egg_wow">wauw ✨</string>
     <string name="home_to_work">Thuis → Werk</string>
     <string name="work_to_home">Werk → Thuis</string>
+    <string name="leave_reminders">Vertrekherinneringen</string>
+    <string name="leave_reminders_off">Uit</string>
+    <string name="remind_me_to_leave">Herinner me om te vertrekken</string>
+    <string name="reminder_time">Tijd</string>
+    <string name="reminder_choose_day">Kies minstens één dag.</string>
+    <string name="leave_reminders_footer">Op deze dagen herinnert LijnCtrl je op dit uur om te vertrekken. Dat werkt zonder verbinding. Met Transitous aan noemt de herinnering ook het eerste vertrek: Thuis en Werk worden dan op dat moment naar Transitous gestuurd, zoals wanneer je de route zelf plant.</string>
+    <string name="leave_reminder_to_work">Tijd om naar het werk te vertrekken</string>
+    <string name="leave_reminder_to_home">Tijd om naar huis te gaan</string>
+    <string name="leave_reminder_plain">Tik om de volgende vertrekken te zien.</string>
+    <string name="leave_reminder_ride_x">%1$s vertrekt aan %2$s om %3$s, over %4$d min.</string>
+    <string name="leave_reminder_first_x">Eerste vertrek aan %1$s om %2$s, over %3$d min.</string>
+    <string name="channel_leave">Tijd om te vertrekken</string>
+    <string name="channel_leave_body">Herinneringen voor je route tussen Thuis en Werk</string>
+    <string name="notify_public_leave">Tijd om te vertrekken</string>
+    <string name="exact_alarms_title">Herinneringen op tijd</string>
+    <string name="exact_alarms_body">Android kan een herinnering tot een uur te laat tonen als de telefoon stil ligt. Tik om LijnCtrl wekkers te laten instellen (Wekkers en herinneringen): herinneringen en busmeldingen komen dan op de minuut.</string>
 </resources>

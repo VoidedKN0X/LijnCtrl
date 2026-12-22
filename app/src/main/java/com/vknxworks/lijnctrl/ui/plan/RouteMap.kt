@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -82,7 +83,7 @@ import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
-import org.osmdroid.views.overlay.TilesOverlay
+import com.vknxworks.lijnctrl.ui.components.NightTiles
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
@@ -210,7 +211,7 @@ fun RouteMap(
 
     // Light map tiles turned dark in a dark theme, as on the Nearby map.
     LaunchedEffect(dark) {
-        map.overlayManager.tilesOverlay.setColorFilter(if (dark) TilesOverlay.INVERT_COLORS else null)
+        map.overlayManager.tilesOverlay.setColorFilter(if (dark) NightTiles.filter else null)
         map.invalidate()
     }
 
@@ -607,7 +608,8 @@ fun RouteMap(
     }
 
     Box(modifier) {
-        AndroidView(factory = { map }, modifier = Modifier.fillMaxSize())
+        // Clipped: osmdroid draws its tiles past its own edges, which would paint over the top bar and the navigation rail.
+        AndroidView(factory = { map }, modifier = Modifier.fillMaxSize().clipToBounds())
         if (interactive) {
             androidx.compose.material3.SmallFloatingActionButton(
                 onClick = {
@@ -671,7 +673,7 @@ fun RouteMap(
                         tint = if (liveState is LiveState.Found) cs.primary else cs.onSurfaceVariant,
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
-                    Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 2)
+                    Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }

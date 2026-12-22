@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -120,38 +123,82 @@ fun NearbyScreen() {
 
     // One screen: the map fills it, and the stops near you are in a sheet you pull up from the bottom.
     val clearance = LocalBottomClearance.current
-    val peek = 168.dp
+    // A list of stops peeks out and is pulled up for more. A message (why there are no stops yet, with its button)
+    // has to show whole: half of it under the tab bar can't be read, and its button couldn't be tapped. So the
+    // sheet peeks out as far as the message is tall, also with large text or a long translation.
+    val showsMessage = when (val s = state) {
+        is NearbyState.Found -> s.stops.isEmpty()
+        NearbyState.Locating -> false
+        else -> true
+    }
+    var messagePx by remember { mutableIntStateOf(0) }
+    val messageHeight = with(androidx.compose.ui.platform.LocalDensity.current) { messagePx.toDp() }
+    // A list peeks out as far as its first stop: the handle, the label, the Stops / Departures buttons and one row, which
+    // grow with the text size. (Less, and the first stop sat half under the tab bar.)
+    val wanted = if (showsMessage) maxOf(MessagePeek, SheetHandle + messageHeight)
+    else (136 + 80 * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
     val sheet = androidx.compose.material3.rememberBottomSheetScaffoldState()
+    // The Nearby tab tapped again: the list goes to its top (done by the list itself) and the sheet back down to show the map.
+    com.vknxworks.lijnctrl.ui.nav.OnTabReselect(com.vknxworks.lijnctrl.ui.nav.NearbyRoute) { runCatching { sheet.bottomSheetState.partialExpand() } }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TabTitle(stringResource(R.string.tab_nearby)) {
             com.vknxworks.lijnctrl.ui.components.CtrlSquareButton(Icons.Outlined.Refresh, stringResource(R.string.refresh), onClick = ::findMe)
         }
-        androidx.compose.material3.BottomSheetScaffold(
-            scaffoldState = sheet,
-            sheetPeekHeight = peek + clearance,
-            sheetContainerColor = MaterialTheme.colorScheme.surface,
-            sheetShape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
-            sheetShadowElevation = 0.dp,
-            sheetTonalElevation = 0.dp,
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
-            sheetContent = {
-                Column(Modifier.fillMaxWidth().fillMaxHeight(0.85f).padding(bottom = clearance)) {
-                    com.vknxworks.lijnctrl.ui.components.CtrlLabel(
-                        stringResource(R.string.stops_near_you),
-                        Modifier.padding(horizontal = Gutter, vertical = 6.dp),
-                    )
-                    NearbyList(state, settings.nearbyRadius.metres, ::findMe, { trigger++ }, context)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Never further out than the sheet is tall (landscape, split screen): the message scrolls there.
+            val sheetHeight = maxHeight * SHEET_FRACTION
+            val peek = (wanted + clearance).coerceAtMost(sheetHeight) - clearance
+            androidx.compose.material3.BottomSheetScaffold(
+                scaffoldState = sheet,
+                sheetPeekHeight = peek + clearance,
+                sheetContainerColor = MaterialTheme.colorScheme.surface,
+                sheetShape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+                sheetShadowElevation = 0.dp,
+                sheetTonalElevation = 0.dp,
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
+                sheetContent = {
+                    Column(Modifier.fillMaxWidth().height(sheetHeight).padding(bottom = clearance)) {
+                        if (showsMessage) {
+                            // The message takes the height it needs (measured for the peek) and scrolls when even that doesn't fit.
+                            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+                                Column(Modifier.onSizeChanged { messagePx = it.height }) {
+                                    com.vknxworks.lijnctrl.ui.components.CtrlLabel(
+                                        stringResource(R.string.stops_near_you),
+                                        Modifier.padding(horizontal = Gutter, vertical = 6.dp),
+                                    )
+                                    androidx.compose.runtime.CompositionLocalProvider(LocalBottomClearance provides 0.dp) {
+                                        NearbyList(state, settings.nearbyRadius.metres, ::findMe, { trigger++ }, context)
+                                    }
+                                }
+                            }
+                        } else {
+                            com.vknxworks.lijnctrl.ui.components.CtrlLabel(
+                                stringResource(R.string.stops_near_you),
+                                Modifier.padding(horizontal = Gutter, vertical = 6.dp),
+                            )
+                            NearbyList(state, settings.nearbyRadius.metres, ::findMe, { trigger++ }, context)
+                        }
+                    }
+                },
+            ) { inner ->
+                // The map's own buttons and credit sit just above the sheet.
+                androidx.compose.runtime.CompositionLocalProvider(LocalBottomClearance provides peek + clearance) {
+                    StopMap(start = MapMemory.center, modifier = Modifier.padding(top = inner.calculateTopPadding()), focus = here)
                 }
-            },
-        ) { inner ->
-            // The map's own buttons and credit sit just above the sheet.
-            androidx.compose.runtime.CompositionLocalProvider(LocalBottomClearance provides peek + clearance) {
-                StopMap(start = MapMemory.center, modifier = Modifier.padding(top = inner.calculateTopPadding()), focus = here)
             }
         }
     }
 }
+
+/** The least the sheet shows of a message: its handle and label, and a 260 dp message. */
+private val MessagePeek = 332.dp
+
+/** The sheet's drag handle (Material's: 4 dp with 22 dp above and below). */
+private val SheetHandle = 48.dp
+
+/** How much of the space under the title the pulled-up sheet takes. */
+private const val SHEET_FRACTION = 0.85f
 
 /** What's in the Nearby sheet: the stops around you, closest first, or why there aren't any. */
 @Composable
@@ -161,7 +208,7 @@ private fun NearbyList(state: NearbyState, radius: Int, findMe: () -> Unit, retr
             Icons.Outlined.MyLocation,
             stringResource(R.string.nearby_intro_title),
             stringResource(R.string.nearby_intro_body),
-            Modifier.height(260.dp),
+            Modifier.heightIn(min = 260.dp),
             actionLabel = stringResource(R.string.find_stops_near_me),
             onAction = findMe,
         )
@@ -178,7 +225,7 @@ private fun NearbyList(state: NearbyState, radius: Int, findMe: () -> Unit, retr
             Icons.Outlined.LocationOff,
             stringResource(R.string.location_is_off),
             stringResource(R.string.location_is_off_body),
-            Modifier.height(260.dp),
+            Modifier.heightIn(min = 260.dp),
             actionLabel = stringResource(R.string.open_location_settings),
             onAction = {
                 runCatching {
@@ -191,7 +238,7 @@ private fun NearbyList(state: NearbyState, radius: Int, findMe: () -> Unit, retr
             Icons.Outlined.WrongLocation,
             stringResource(R.string.no_location_fix),
             stringResource(R.string.no_location_fix_body),
-            Modifier.height(260.dp),
+            Modifier.heightIn(min = 260.dp),
             actionLabel = stringResource(R.string.try_again),
             onAction = retry,
         )
@@ -199,12 +246,12 @@ private fun NearbyList(state: NearbyState, radius: Int, findMe: () -> Unit, retr
             Icons.Outlined.WrongLocation,
             stringResource(R.string.couldn_t_load_this),
             state.message,
-            Modifier.height(260.dp),
+            Modifier.heightIn(min = 260.dp),
             actionLabel = stringResource(R.string.try_again),
             onAction = retry,
         )
         is NearbyState.Found -> if (state.stops.isEmpty()) {
-            MessageView(Icons.Outlined.LocationOff, stringResource(R.string.no_stops_nearby), stringResource(R.string.no_stops_nearby_body_x, radius), Modifier.height(260.dp))
+            MessageView(Icons.Outlined.LocationOff, stringResource(R.string.no_stops_nearby), stringResource(R.string.no_stops_nearby_body_x, radius), Modifier.heightIn(min = 260.dp))
         } else Column {
             // Two views of the same stops: the stops themselves, or every departure from them, soonest first.
             var board by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -219,7 +266,9 @@ private fun NearbyList(state: NearbyState, radius: Int, findMe: () -> Unit, retr
                 DeparturesBoard(state.stops)
                 return@Column
             }
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            val list = androidx.compose.foundation.lazy.rememberLazyListState()
+            com.vknxworks.lijnctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.lijnctrl.ui.nav.NearbyRoute, list)
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
                 items(state.stops, key = { it.id }) { stop ->
                     val entity = DeLijnApi.entityFromLinks(stop) ?: stop.id.take(1)
                     StopResultRow(
@@ -252,6 +301,8 @@ private const val BOARD_STOPS = 8
  */
 @Composable
 private fun DeparturesBoard(stops: List<ApiNearbyStop>) {
+    val boardList = androidx.compose.foundation.lazy.rememberLazyListState()
+    com.vknxworks.lijnctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.lijnctrl.ui.nav.NearbyRoute, boardList)
     val c = LocalContext.current.container
     val nav = com.vknxworks.lijnctrl.ui.nav.LocalNavigator.current
     val settings by c.settings.settings.collectAsStateWithLifecycle()
@@ -309,7 +360,7 @@ private fun DeparturesBoard(stops: List<ApiNearbyStop>) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Gutter, vertical = 16.dp),
         )
-        else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        else -> LazyColumn(Modifier.fillMaxSize(), state = boardList, contentPadding = PaddingValues(bottom = 24.dp)) {
             items(list, key = { it.matchKey }) { d ->
                 val stop = d.stop?.let { byNumber[it] }
                 Column {
@@ -329,6 +380,7 @@ private fun DeparturesBoard(stops: List<ApiNearbyStop>) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 16.dp + 54.dp, bottom = 6.dp),
                             maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
                     }
                 }

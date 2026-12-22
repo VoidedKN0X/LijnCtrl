@@ -393,7 +393,12 @@ private fun StopHeader(name: String?, municipality: String?, number: String, acc
             style = com.vknxworks.lijnctrl.ui.theme.CtrlType.DataSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.clickable {
-                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("stop", number))
+                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
+                    // Marked sensitive: which stop you use stays out of clipboard previews and keyboard suggestions.
+                    ClipData.newPlainText("stop", number).apply {
+                        description.extras = android.os.PersistableBundle().apply { putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true) }
+                    },
+                )
                 Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
             },
         )

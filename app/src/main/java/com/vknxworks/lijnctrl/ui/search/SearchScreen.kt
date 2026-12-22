@@ -101,6 +101,9 @@ fun SearchScreen() {
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
+    // The Search tab tapped again: the results go back to their top; what you typed stays.
+    val resultsList = androidx.compose.foundation.lazy.rememberLazyListState()
+    com.vknxworks.lijnctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.lijnctrl.ui.nav.SearchRoute, resultsList)
     var results by remember { mutableStateOf<Results?>(null) }
     var loading by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
@@ -196,6 +199,7 @@ fun SearchScreen() {
             }
             else -> LazyColumn(
                 Modifier.fillMaxSize(),
+                state = resultsList,
                 contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),
             ) {
                 r.numberMatch?.let { s ->

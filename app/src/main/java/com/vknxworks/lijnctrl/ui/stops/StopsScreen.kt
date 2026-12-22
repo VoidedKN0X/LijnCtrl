@@ -183,8 +183,11 @@ fun StopsScreen() {
             onRefresh = { scope.launch { refreshing = true; load(); refreshing = false } },
             modifier = Modifier.fillMaxSize(),
         ) {
+            val list = androidx.compose.foundation.lazy.rememberLazyListState()
+            com.vknxworks.lijnctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.lijnctrl.ui.nav.StopsRoute, list)
             LazyColumn(
                 Modifier.fillMaxSize(),
+                state = list,
                 contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {

@@ -474,4 +474,20 @@
     <string name="egg_wow">wow ✨</string>
     <string name="home_to_work">Zuhause → Arbeit</string>
     <string name="work_to_home">Arbeit → Zuhause</string>
+    <string name="leave_reminders">Abfahrtserinnerungen</string>
+    <string name="leave_reminders_off">Aus</string>
+    <string name="remind_me_to_leave">Ans Losgehen erinnern</string>
+    <string name="reminder_time">Uhrzeit</string>
+    <string name="reminder_choose_day">Wähle mindestens einen Tag.</string>
+    <string name="leave_reminders_footer">An diesen Tagen erinnert dich LijnCtrl um diese Uhrzeit ans Losgehen. Das funktioniert ohne Verbindung. Mit Transitous nennt die Erinnerung auch die erste Abfahrt: Zuhause und Arbeit werden dann in diesem Moment an Transitous gesendet, wie wenn du die Route selbst planst.</string>
+    <string name="leave_reminder_to_work">Zeit, zur Arbeit aufzubrechen</string>
+    <string name="leave_reminder_to_home">Zeit, nach Hause zu fahren</string>
+    <string name="leave_reminder_plain">Tippe, um die nächsten Abfahrten zu sehen.</string>
+    <string name="leave_reminder_ride_x">%1$s fährt um %3$s ab %2$s, in %4$d Min.</string>
+    <string name="leave_reminder_first_x">Erste Abfahrt ab %1$s um %2$s, in %3$d Min.</string>
+    <string name="channel_leave">Zeit zum Aufbruch</string>
+    <string name="channel_leave_body">Erinnerungen für deine Strecke zwischen Zuhause und Arbeit</string>
+    <string name="notify_public_leave">Zeit zum Aufbruch</string>
+    <string name="exact_alarms_title">Pünktliche Erinnerungen</string>
+    <string name="exact_alarms_body">Android kann eine Erinnerung bis zu einer Stunde zu spät zeigen, wenn das Smartphone still liegt. Tippe, um LijnCtrl das Stellen von Weckern zu erlauben (Wecker und Erinnerungen): Erinnerungen und Buswarnungen kommen dann auf die Minute.</string>
 </resources>

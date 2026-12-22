@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Directions
@@ -167,8 +170,11 @@ fun PlanScreen() {
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TabTitle(stringResource(R.string.tab_plan))
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        com.vknxworks.lijnctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.lijnctrl.ui.nav.PlanRoute, list)
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = list,
             contentPadding = PaddingValues(start = Gutter, end = Gutter, bottom = 24.dp + LocalBottomClearance.current),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -191,7 +197,7 @@ fun PlanScreen() {
             }
             // One tap: from where you are to Home or Work, leaving now.
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
                         Triple(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.HOME, home, Icons.Outlined.Home),
                         Triple(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.WORK, work, Icons.Outlined.Work),
@@ -200,7 +206,7 @@ fun PlanScreen() {
                             label = stringResource(if (slot == com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.HOME) R.string.go_home else R.string.go_to_work),
                             place = place?.name,
                             icon = icon,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             onGo = {
                                 if (place == null) {
                                     nav.navigate(PickPlaceRoute(forFrom = false, saveAs = slot.name, thenPlan = true))
@@ -224,12 +230,12 @@ fun PlanScreen() {
             val w = work
             if (h != null && w != null) {
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(h to w, w to h).forEachIndexed { i, (a, b) ->
                             BetweenPlaces(
                                 label = stringResource(if (i == 0) R.string.home_to_work else R.string.work_to_home),
                                 detail = "${a.name} → ${b.name}",
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
                             ) {
                                 s.from = a.toPoint()
                                 s.to = b.toPoint()
@@ -242,9 +248,23 @@ fun PlanScreen() {
                         }
                     }
                 }
+                // A weekday "time to leave" reminder for that route.
+                item {
+                    val reminders = c.saved.data.collectAsStateWithLifecycle().value.reminders.filter { it.active }
+                    val names = listOf(true to stringResource(R.string.home_to_work), false to stringResource(R.string.work_to_home))
+                    BetweenPlaces(
+                        label = stringResource(R.string.leave_reminders),
+                        detail = names.mapNotNull { (toWork, name) -> reminders.firstOrNull { it.toWork == toWork }?.let { "$name ${it.clock()}" } }
+                            .joinToString(" · ").ifEmpty { stringResource(R.string.leave_reminders_off) },
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = Icons.Outlined.NotificationsActive,
+                        chevron = true,
+                    ) { nav.navigate(com.vknxworks.lijnctrl.ui.nav.LeaveRemindersRoute) }
+                }
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Wraps onto a second line when the three don't fit (large text, German), instead of squeezing the last one.
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TimeMode.entries.forEach { m ->
                         com.vknxworks.lijnctrl.ui.components.CtrlChip(
                             selected = s.mode == m,
@@ -261,6 +281,8 @@ fun PlanScreen() {
                                             TimeMode.ARRIVE_BY -> R.string.arrive_by
                                         },
                                     ),
+                                    maxLines = 1,
+                                    softWrap = false,
                                 )
                             },
                         )
@@ -441,13 +463,13 @@ private fun QuickPlace(
             shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card,
             color = MaterialTheme.colorScheme.surface,
             border = com.vknxworks.lijnctrl.ui.theme.CardBorder,
-            modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onGo, onLongClick = { menu = true }),
+            modifier = Modifier.fillMaxWidth().fillMaxHeight().combinedClickable(onClick = onGo, onLongClick = { menu = true }),
         ) {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
                         place ?: stringResource(R.string.tap_to_set),
                         style = MaterialTheme.typography.bodySmall,
@@ -475,7 +497,14 @@ private fun QuickPlace(
 
 /** "Home → Work" or "Work → Home": tap to plan between your two saved places, leaving now. */
 @Composable
-private fun BetweenPlaces(label: String, detail: String, modifier: Modifier, onClick: () -> Unit) {
+private fun BetweenPlaces(
+    label: String,
+    detail: String,
+    modifier: Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Outlined.Directions,
+    chevron: Boolean = false,
+    onClick: () -> Unit,
+) {
     Surface(
         shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card,
         color = MaterialTheme.colorScheme.surface,
@@ -484,10 +513,10 @@ private fun BetweenPlaces(label: String, detail: String, modifier: Modifier, onC
         modifier = modifier,
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Directions, null, tint = MaterialTheme.colorScheme.primary)
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     detail,
                     style = MaterialTheme.typography.bodySmall,
@@ -496,6 +525,7 @@ private fun BetweenPlaces(label: String, detail: String, modifier: Modifier, onC
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (chevron) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -555,7 +585,7 @@ private fun EndRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label:
                 point?.name ?: stringResource(R.string.choose_a_place),
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (point == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

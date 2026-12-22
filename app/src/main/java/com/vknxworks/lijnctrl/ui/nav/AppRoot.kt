@@ -164,6 +164,11 @@ private fun MainScaffold() {
     val selectedIndex = topDestinations.indexOfFirst { top -> dest?.hierarchy?.any { it.hasRoute(top.route::class) } == true }
 
     fun selectTab(i: Int) {
+        // The tab you're already on: its page goes back to the top (see TabReselect).
+        if (i == selectedIndex) {
+            TabReselect.fire(topDestinations[i].route)
+            return
+        }
         navController.navigate(topDestinations[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -192,6 +197,19 @@ private fun MainScaffold() {
                     com.vknxworks.lijnctrl.ui.plan.PlanState.goTo(place.toPoint(), plan = true)
                     navController.navigate(PlanRoute) { launchSingleTop = true }
                 }
+            }
+            is LaunchTarget.Commute -> {
+                val home = context.container.places.get(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.HOME)
+                val work = context.container.places.get(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.WORK)
+                navController.popBackStack(navController.graph.findStartDestination().id, inclusive = false)
+                if (home != null && work != null) {
+                    com.vknxworks.lijnctrl.ui.plan.PlanState.between(
+                        (if (target.toWork) home else work).toPoint(),
+                        (if (target.toWork) work else home).toPoint(),
+                        plan = true,
+                    )
+                }
+                navController.navigate(PlanRoute) { launchSingleTop = true }
             }
         }
     }
@@ -286,6 +304,7 @@ private fun AppNavHost(navController: NavHostController) {
         composable<PlanRoute> { PlanScreen() }
         composable<PickPlaceRoute> { it.toRoute<PickPlaceRoute>().let { r -> PickPlaceScreen(r.forFrom, r.saveAs, r.thenPlan) } }
         composable<JourneyRoute> { JourneyScreen(it.toRoute<JourneyRoute>().index) }
+        composable<LeaveRemindersRoute> { com.vknxworks.lijnctrl.ui.plan.LeaveRemindersScreen() }
         composable<GtfsKeyRoute> { com.vknxworks.lijnctrl.ui.live.GtfsKeyScreen() }
         composable<RouteMapRoute> { com.vknxworks.lijnctrl.ui.plan.RouteMapScreen(it.toRoute<RouteMapRoute>().index) }
 

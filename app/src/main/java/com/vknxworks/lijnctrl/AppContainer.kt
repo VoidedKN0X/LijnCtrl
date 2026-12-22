@@ -15,6 +15,8 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Interceptor
@@ -149,6 +151,13 @@ class AppContainer(val context: Context) {
         // Bus alerts set before the phone restarted (Android forgets alarms then) get their alarms back.
         appScope.launch { runCatching { com.vknxworks.lijnctrl.alerts.BusAlerts.rescheduleAll(context) } }
         appScope.launch(Dispatchers.IO) { runCatching { removeWidgetLeftovers() } }
+        // Leave reminders: their alarms follow what's saved (set, changed, turned off, Home or Work removed, a backup read in).
+        appScope.launch {
+            saved.awaitReady()
+            saved.data.map { Triple(it.reminders, it.home != null, it.work != null) }.distinctUntilChanged().collect {
+                runCatching { com.vknxworks.lijnctrl.alerts.LeaveReminders.sync(context, saved.data.value) }
+            }
+        }
         // The kept timetables only cover saved stops: when the saved stops change, what's no longer saved goes.
         appScope.launch {
             var before = favourites.stops.value.map { it.key }.toSet()

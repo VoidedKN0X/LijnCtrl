@@ -21,6 +21,8 @@ object Notifications {
     const val BUS = "bus_alert"
     /** Disruptions on saved stops and lines. */
     const val DISRUPTIONS = "disruptions"
+    /** "Time to leave" reminders for the route between Home and Work. */
+    const val LEAVE = "leave_reminder"
 
     fun ensureChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
@@ -36,6 +38,10 @@ object Notifications {
                 },
                 NotificationChannel(DISRUPTIONS, str(R.string.channel_disruptions), NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = str(R.string.channel_disruptions_body)
+                },
+                NotificationChannel(LEAVE, str(R.string.channel_leave), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = str(R.string.channel_leave_body)
+                    enableVibration(true)
                 },
             ),
         )

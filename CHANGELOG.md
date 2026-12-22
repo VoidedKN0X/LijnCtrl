@@ -4,6 +4,34 @@ What changed in each LijnCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.31.0 (2026-12-22)
+
+Checked on a phone (Android 16) against a stand-in for De Lijn's and Transitous's services with made-up data: the update from 0.30.2 with saved stops, Home and Work; every tab and the new page in dark and light, English, Dutch, French and German, large text and landscape.
+
+### New
+- **"Time to leave" reminders for the route between Home and Work.** Once both places are saved, the Plan tab shows **Leave reminders**: one reminder for Home → Work and one for Work → Home, each with its own time and days of the week (Monday to Friday to start with). At that time LijnCtrl reminds you to leave; tap the reminder to see the route planned from now. They work without a connection, and nothing runs in between: Android's alarm clock wakes LijnCtrl up. With Transitous on, the reminder also names the first departure ("1 leaves Gent Korenmarkt at 07:41, in 9 min"); Home and Work are then sent to Transitous at that moment, as when you plan the route yourself. Reminders come back by themselves after the phone restarts or LijnCtrl is updated, and are part of the settings backup.
+- **Reminders and bus alerts on the minute, if you allow it.** Android may deliver an ordinary alarm up to an hour late while the phone lies still. The Leave reminders page offers **Reminders on time**, which opens Android's "Alarms & reminders" setting for LijnCtrl; once allowed, reminders and "your bus leaves in X minutes" alerts come exactly on time. This is a new, optional permission and it's off until you turn it on yourself.
+
+### Fixed
+- **Nearby: the first stop shows whole.** The list under the map peeked out so little that the first stop sat half behind the tab bar; it now opens as far as its first stop, also with large text.
+- **Nearby: the message and its button show whole.** "Find stops near me", "Location is off" and the other messages in the sheet under the map were cut off by the tab bar, with the button out of reach; the sheet now opens as far as the message needs, also with large text, and scrolls in landscape.
+- **Maps at night are easier to read.** Dark maps were a plain colour inversion (pink parks, orange water); they now turn dark while keeping their colours: water stays blue, parks green.
+- **The map no longer draws over the top bar or the side bar** while you move it.
+- **The name of the selected tab** no longer disappears for good after it didn't fit once (large text, rotating the phone).
+- A long stop name in the route map's label ends in "…" instead of being cut off.
+
+### Security
+- **The stop number you copy is marked as sensitive**, so it stays out of clipboard previews and keyboard suggestions.
+- **Keyboards are asked not to learn** from what you type in LijnCtrl (stops, addresses, keys).
+- **Releases are signed with APK Signature Scheme v3 as well as v2** (same key: updates install as before), and every release is now checked for libraries with known vulnerabilities, for permissions that weren't there before, for leftover logging, and with the unit tests.
+
+### Changed
+- **Tap the tab you're on to go back to the top.** Stops, Plan and Search scroll back to the top (Search keeps what you typed); Nearby brings its list back to the top and the sheet back down so the map shows. The same on the side bar in landscape. The map itself isn't moved: use its location button for that.
+- A button with a long label (large text, French) shows it on two lines instead of cutting it off.
+- **Plan tab with large text or a long language:** the Leave now / Leave at / Arrive by buttons go onto a second line instead of squeezing the last one into three lines, the Home and Work buttons show their whole name on two lines and stay the same height, and a long From or To place gets two lines.
+- A late reminder: one that would come more than an hour late (the phone was off) is skipped.
+- The app carries only its own four languages instead of the libraries' texts in 80 others, which makes it a little smaller.
+
 ## v0.30.2 (2026-12-16)
 
 Checked on a phone (Android 17): the first-run setup screen at large text and display size and in landscape. Without a test server for it, the rest was checked against the code and with the unit tests, not on the phone.

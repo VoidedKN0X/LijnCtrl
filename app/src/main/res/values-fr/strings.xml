@@ -474,4 +474,20 @@
     <string name="egg_wow">waouh ✨</string>
     <string name="home_to_work">Maison → Travail</string>
     <string name="work_to_home">Travail → Maison</string>
+    <string name="leave_reminders">Rappels de départ</string>
+    <string name="leave_reminders_off">Désactivés</string>
+    <string name="remind_me_to_leave">Me rappeler de partir</string>
+    <string name="reminder_time">Heure</string>
+    <string name="reminder_choose_day">Choisissez au moins un jour.</string>
+    <string name="leave_reminders_footer">Ces jours-là, à cette heure, LijnCtrl vous rappelle de partir. Cela fonctionne sans connexion. Avec Transitous activé, le rappel indique aussi le premier départ : Maison et Travail sont alors envoyés à Transitous à ce moment-là, comme quand vous planifiez le trajet vous-même.</string>
+    <string name="leave_reminder_to_work">Il est temps de partir au travail</string>
+    <string name="leave_reminder_to_home">Il est temps de rentrer</string>
+    <string name="leave_reminder_plain">Touchez pour voir les prochains départs.</string>
+    <string name="leave_reminder_ride_x">%1$s part de %2$s à %3$s, dans %4$d min.</string>
+    <string name="leave_reminder_first_x">Premier départ de %1$s à %2$s, dans %3$d min.</string>
+    <string name="channel_leave">Heure de partir</string>
+    <string name="channel_leave_body">Rappels pour votre trajet entre Maison et Travail</string>
+    <string name="notify_public_leave">Heure de partir</string>
+    <string name="exact_alarms_title">Rappels à l\'heure</string>
+    <string name="exact_alarms_body">Android peut afficher un rappel jusqu\'à une heure trop tard quand le téléphone est immobile. Touchez pour autoriser LijnCtrl à régler des alarmes (Alarmes et rappels) : les rappels et les alertes de bus arrivent alors à la minute près.</string>
 </resources>

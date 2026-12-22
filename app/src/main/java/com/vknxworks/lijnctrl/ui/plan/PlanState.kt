@@ -36,6 +36,17 @@ object PlanState {
         autoPlan = plan
     }
 
+    /** From [a] to [b], leaving now; with [plan], the Plan tab plans it straight away. */
+    fun between(a: PlanPoint, b: PlanPoint, plan: Boolean) {
+        from = a
+        to = b
+        mode = TimeMode.NOW
+        time = null
+        results = null
+        error = null
+        autoPlan = plan
+    }
+
     /** Sets the destination (from a stop or place page) and clears old results. */
     fun routeTo(point: PlanPoint) {
         to = point

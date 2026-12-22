@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -61,7 +62,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
-import org.osmdroid.views.overlay.TilesOverlay
+import com.vknxworks.lijnctrl.ui.components.NightTiles
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import java.io.File
@@ -129,7 +130,7 @@ fun StopMap(start: GeoPoint?, modifier: Modifier = Modifier, focus: GeoPoint? = 
 
     // Light map tiles turned dark in a dark theme, so the map doesn't glare at night.
     LaunchedEffect(dark) {
-        map.overlayManager.tilesOverlay.setColorFilter(if (dark) TilesOverlay.INVERT_COLORS else null)
+        map.overlayManager.tilesOverlay.setColorFilter(if (dark) NightTiles.filter else null)
         map.invalidate()
     }
 
@@ -221,7 +222,8 @@ fun StopMap(start: GeoPoint?, modifier: Modifier = Modifier, focus: GeoPoint? = 
     LaunchedEffect(Unit) { moves++ }
 
     Box(modifier.fillMaxSize()) {
-        AndroidView(factory = { map }, modifier = Modifier.fillMaxSize())
+        // Clipped: osmdroid draws its tiles past its own edges, which would paint over the top bar and the navigation rail.
+        AndroidView(factory = { map }, modifier = Modifier.fillMaxSize().clipToBounds())
 
         Column(Modifier.align(Alignment.TopCenter).padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val message = when {

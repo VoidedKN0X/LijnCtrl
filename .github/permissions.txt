@@ -1,0 +1,15 @@
+# The permissions LijnCtrl's release APK asks for (checked in CI by .github/scripts/check-permissions.sh).
+# A change here needs a line in the README's permissions section too.
+android.permission.ACCESS_COARSE_LOCATION  # stops near you and routes from where you are (asked when you use them)
+android.permission.ACCESS_FINE_LOCATION  # the same, with the nearest stops first
+android.permission.ACCESS_NETWORK_STATE  # telling 'no connection' from a problem at De Lijn
+android.permission.FOREGROUND_SERVICE  # trip guidance keeps running while you're in another app
+android.permission.FOREGROUND_SERVICE_DATA_SYNC  # the kind of foreground service trip guidance is
+android.permission.HIDE_OVERLAY_WINDOWS  # no other app can draw over the PIN screen and the key fields
+android.permission.INTERNET  # De Lijn's API, the map tiles and, when turned on, Transitous
+android.permission.POST_NOTIFICATIONS  # bus alerts, time-to-leave reminders, disruption alerts and trip guidance
+android.permission.POST_PROMOTED_NOTIFICATIONS  # trip guidance as a live update in the status bar
+android.permission.RECEIVE_BOOT_COMPLETED  # disruption checks and time-to-leave reminders are set up again after a restart
+android.permission.SCHEDULE_EXACT_ALARM  # optional, off until allowed in Android's settings: reminders and bus alerts on the minute
+android.permission.USE_BIOMETRIC  # unlocking the app lock with your fingerprint
+android.permission.WAKE_LOCK  # added by Android's WorkManager for the half-hourly disruption check

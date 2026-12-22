@@ -2,6 +2,7 @@ package com.vknxworks.lijnctrl.data.backup
 
 import com.vknxworks.lijnctrl.data.favourites.SavedLine
 import com.vknxworks.lijnctrl.data.favourites.SavedStop
+import com.vknxworks.lijnctrl.data.plan.LeaveReminder
 import com.vknxworks.lijnctrl.data.plan.SavedPoint
 import com.vknxworks.lijnctrl.data.saved.SavedData
 import com.vknxworks.lijnctrl.data.settings.AppSettings
@@ -39,6 +40,7 @@ data class SettingsExport(
     val filters: Map<String, List<String>> = emptyMap(),
     val home: SavedPoint? = null,
     val work: SavedPoint? = null,
+    val reminders: List<LeaveReminder> = emptyList(),
     val settings: ExportedSettings = ExportedSettings(),
 ) {
     companion object {
@@ -70,6 +72,7 @@ object SettingsFile {
             filters = saved.filters,
             home = saved.home,
             work = saved.work,
+            reminders = saved.reminders,
             settings = ExportedSettings(
                 theme = settings.theme.name,
                 timeStyle = settings.timeStyle.name,
@@ -105,6 +108,8 @@ object SettingsFile {
         filters = e.filters.filterKeys { it.length <= 40 }.mapValues { (_, v) -> v.filter { it.length <= 40 }.distinct().sorted() },
         home = e.home?.takeIf { it.isPlausible() },
         work = e.work?.takeIf { it.isPlausible() },
+        // An export from before the reminders existed leaves the ones set on this phone alone.
+        reminders = e.reminders.filter { it.isPlausible() }.distinctBy { it.toWork }.takeIf { it.isNotEmpty() } ?: saved.reminders,
     )
 
     /** The settings with the export's preferences; anything missing or unknown keeps its current value. */

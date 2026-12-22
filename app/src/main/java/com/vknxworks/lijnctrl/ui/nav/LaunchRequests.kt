@@ -7,10 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository
 
-/** Where the app was asked to open from outside: a launcher shortcut. */
+/** Where the app was asked to open from outside: a launcher shortcut or one of its own reminders. */
 sealed interface LaunchTarget {
     /** "Go home" / "Go to work": plan from where you are to that place, now. */
     data class Go(val slot: SavedPlacesRepository.Slot) : LaunchTarget
+    /** A "time to leave" reminder was tapped: plan between Home and Work, now. */
+    data class Commute(val toWork: Boolean) : LaunchTarget
 }
 
 /**
@@ -20,6 +22,8 @@ sealed interface LaunchTarget {
 object LaunchRequests {
     const val ACTION_GO_HOME = "com.vknxworks.lijnctrl.action.GO_HOME"
     const val ACTION_GO_TO_WORK = "com.vknxworks.lijnctrl.action.GO_TO_WORK"
+    const val ACTION_HOME_TO_WORK = "com.vknxworks.lijnctrl.action.HOME_TO_WORK"
+    const val ACTION_WORK_TO_HOME = "com.vknxworks.lijnctrl.action.WORK_TO_HOME"
     private const val EXTRA_TOKEN = "lijnctrl_token"
 
     /**
@@ -40,11 +44,13 @@ object LaunchRequests {
     /** Reads [intent]; anything that isn't one of ours is ignored. */
     fun handle(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
-        if (action != ACTION_GO_HOME && action != ACTION_GO_TO_WORK) return
+        if (action != ACTION_GO_HOME && action != ACTION_GO_TO_WORK && action != ACTION_HOME_TO_WORK && action != ACTION_WORK_TO_HOME) return
         if (intent.getStringExtra(EXTRA_TOKEN) != token(context)) return
         val target = when (action) {
             ACTION_GO_HOME -> LaunchTarget.Go(SavedPlacesRepository.Slot.HOME)
             ACTION_GO_TO_WORK -> LaunchTarget.Go(SavedPlacesRepository.Slot.WORK)
+            ACTION_HOME_TO_WORK -> LaunchTarget.Commute(toWork = true)
+            ACTION_WORK_TO_HOME -> LaunchTarget.Commute(toWork = false)
             else -> null
         }
         if (target != null) pending = target

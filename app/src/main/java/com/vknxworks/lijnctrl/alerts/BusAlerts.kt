@@ -59,8 +59,8 @@ data class BusAlert(
  * (see [AlertTiming]) and finally posts the alert, or says the trip was cancelled.
  *
  * Exact alarms are used when Android allows them for LijnCtrl; otherwise `setAndAllowWhileIdle`, which Android may
- * deliver a little later (the alert then says how many minutes are really left). LijnCtrl asks for no extra
- * permission for this.
+ * deliver a little later (the alert then says how many minutes are really left). Exact alarms are
+ * optional: you allow them in Android's settings (offered on the Leave reminders page).
  *
  * With the app lock on, the API key can't be read in the background once LijnCtrl locks. A copy is kept in memory
  * while alerts are set ([keyCopy]), as the old watching service did; if Android has ended the app since, the alert

@@ -11,6 +11,7 @@ import com.vknxworks.lijnctrl.data.appDataStore
 import com.vknxworks.lijnctrl.data.crypto.DataKeyStore
 import com.vknxworks.lijnctrl.data.favourites.SavedLine
 import com.vknxworks.lijnctrl.data.favourites.SavedStop
+import com.vknxworks.lijnctrl.data.plan.LeaveReminder
 import com.vknxworks.lijnctrl.data.plan.PlanHistoryEntry
 import com.vknxworks.lijnctrl.data.plan.SavedPoint
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +39,8 @@ data class SavedData(
     val work: SavedPoint? = null,
     /** Disruptions already notified about (disruption alerts). */
     val seen: Set<String> = emptySet(),
+    /** "Time to leave" reminders for the route between Home and Work. */
+    val reminders: List<LeaveReminder> = emptyList(),
 )
 
 typealias SavedStore = SealedStore<SavedData>
@@ -67,11 +70,13 @@ private class SettingsStoreHome(private val store: DataStore<Preferences>) : Old
     private val home = stringPreferencesKey("place_home")
     private val work = stringPreferencesKey("place_work")
     private val seen = stringSetPreferencesKey("disruptions_seen")
+    private val reminders = stringPreferencesKey("leave_reminders")
 
     private val stopList = ListSerializer(SavedStop.serializer())
     private val lineList = ListSerializer(SavedLine.serializer())
     private val filterMap = MapSerializer(String.serializer(), ListSerializer(String.serializer()))
     private val historyList = ListSerializer(PlanHistoryEntry.serializer())
+    private val reminderList = ListSerializer(LeaveReminder.serializer())
 
     override suspend fun read(): OldHome.Found<SavedData> {
         val p = store.data.first()
@@ -93,9 +98,10 @@ private class SettingsStoreHome(private val store: DataStore<Preferences>) : Old
             home = dec(p[home], SavedPoint.serializer()),
             work = dec(p[work], SavedPoint.serializer()),
             seen = p[seen]?.toSet() ?: emptySet(),
+            reminders = dec(p[reminders], reminderList) ?: emptyList(),
         )
         val present = p.contains(stops) || p.contains(lines) || p.contains(filters) || p.contains(history) ||
-            p.contains(home) || p.contains(work) || p.contains(seen)
+            p.contains(home) || p.contains(work) || p.contains(seen) || p.contains(reminders)
         return OldHome.Found(data, present, complete)
     }
 
@@ -119,6 +125,9 @@ private class SettingsStoreHome(private val store: DataStore<Preferences>) : Old
                 if (w == null) p.remove(work) else p[work] = DeLijnApi.JSON.encodeToString(SavedPoint.serializer(), w)
             }
             if (next.seen != prev.seen) p[seen] = next.seen
+            if (next.reminders != prev.reminders) {
+                if (next.reminders.isEmpty()) p.remove(reminders) else p[reminders] = DeLijnApi.JSON.encodeToString(reminderList, next.reminders)
+            }
         }
     }
 
@@ -131,6 +140,7 @@ private class SettingsStoreHome(private val store: DataStore<Preferences>) : Old
             p.remove(home)
             p.remove(work)
             p.remove(seen)
+            p.remove(reminders)
         }
     }
 }
