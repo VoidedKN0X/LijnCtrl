@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/LijnCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-stops.png" width="200" alt="Stops">
+<img src=".github/assets/screenshots/2-stop.png" width="200" alt="Stop">
+<img src=".github/assets/screenshots/3-departures.png" width="200" alt="Departures">
+<img src=".github/assets/screenshots/4-search.png" width="200" alt="Search">
+</p>
+
 ## Features
 
 - **Stops tab** with your saved stops and lines; each stop shows its next departures, refreshing live every 30 seconds
