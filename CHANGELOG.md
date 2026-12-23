@@ -4,6 +4,18 @@ What changed in each LijnCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.31.1 (2026-12-23)
+
+Checked on a phone before this release was published: a test build of this version with made-up answers instead of De Lijn's own. After the update from 0.31.0 with an app lock, the API key and a saved stop with its departures were still there. "Forgot PIN?", with the app stopped right after confirming, left none of the app's files behind. Not tried on a phone: confirming the reset with the phone's screen lock.
+
+### Changed
+- **"Forgot PIN?" erases everything LijnCtrl keeps on the phone:** your API keys, Home and Work, saved stops and lines, recent routes, reminders and settings. Until now only the API keys went, and the rest could be read by whoever reset the lock. The page lists what goes and asks twice. The reset is written down first, and one that was cut off is finished at the next start.
+- **The blur behind the tab bar** is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
+- **The glow around the ring with the minutes to the next departure** is drawn without a blur now. It looks the same.
+
+### Fixed
+- **Departures can be read with large text.** The destination was cut to a few letters because the time stood beside it. From a text size of more than 1.3 the time goes under the destination, which gets the whole width. "Maintenant" in the ring is no longer cut in French either.
+
 ## v0.31.0 (2026-12-22)
 
 Checked on a phone (Android 16) against a stand-in for De Lijn's and Transitous's services with made-up data: the update from 0.30.2 with saved stops, Home and Work; every tab and the new page in dark and light, English, Dutch, French and German, large text and landscape.

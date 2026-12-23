@@ -167,6 +167,9 @@ fun rememberLineInfo(lines: Collection<LineKey>): Map<String, LineInfo> {
 
 // ---------- Departure row ----------
 
+/** From this text size a departure's time goes under its destination. */
+private const val STACKED_FROM = 1.3f
+
 @Composable
 fun DepartureRow(
     d: Departure,
@@ -181,6 +184,8 @@ fun DepartureRow(
 ) {
     val cs = MaterialTheme.colorScheme
     var expanded by rememberSaveable(d.matchKey) { mutableStateOf(false) }
+    // With large text there's no room beside the time: the destination gets the whole width and the time goes under it.
+    val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale > STACKED_FROM
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth()
@@ -196,7 +201,7 @@ fun DepartureRow(
                     d.destination.ifBlank { stringResource(R.string.unknown_destination) },
                     style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 1,
+                    maxLines = if (stacked) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                     textDecoration = if (d.cancelled) TextDecoration.LineThrough else null,
                     color = if (d.cancelled) cs.onSurfaceVariant else cs.onSurface,
@@ -210,12 +215,15 @@ fun DepartureRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                if (stacked) DepartureTime(d, now, style, compact, Alignment.Start)
                 if (disruptions.isNotEmpty()) {
                     DisruptionMarker(disruptions, expanded, cs.error) { expanded = !expanded }
                 }
             }
-            Spacer(Modifier.width(10.dp))
-            DepartureTime(d, now, style, compact)
+            if (!stacked) {
+                Spacer(Modifier.width(10.dp))
+                DepartureTime(d, now, style, compact)
+            }
         }
         if (expanded && disruptions.isNotEmpty()) {
             DisruptionDetails(disruptions, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp))
@@ -331,9 +339,9 @@ private fun disruptionPeriod(item: Disruption): String? = when {
 
 /** The time on the right: "4 min" in mono (accent when live, with a square dot), how late it is, or "Cancelled". */
 @Composable
-fun DepartureTime(d: Departure, now: Instant, style: TimeStyle, compact: Boolean = false) {
+fun DepartureTime(d: Departure, now: Instant, style: TimeStyle, compact: Boolean = false, align: Alignment.Horizontal = Alignment.End) {
     val cs = MaterialTheme.colorScheme
-    Column(horizontalAlignment = Alignment.End) {
+    Column(horizontalAlignment = align) {
         if (d.cancelled) {
             Text(stringResource(R.string.cancelled).uppercase(), color = cs.error, style = CtrlType.DataSmall.copy(fontWeight = FontWeight.SemiBold))
             Text(clockTime(d.scheduled), color = cs.onSurfaceVariant, style = CtrlType.Data, textDecoration = TextDecoration.LineThrough)
@@ -370,7 +378,7 @@ fun DepartureTime(d: Departure, now: Instant, style: TimeStyle, compact: Boolean
             style = CtrlType.DataSmall,
             color = subColor,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.End,
+            textAlign = if (align == Alignment.Start) TextAlign.Start else TextAlign.End,
         )
     }
 }

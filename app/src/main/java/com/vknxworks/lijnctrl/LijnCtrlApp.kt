@@ -14,6 +14,7 @@ class LijnCtrlApp : Application() {
         super.onCreate()
         AppStrings.context = this
         container = AppContainer(this)
+        container.finishReset()
         // The app lock: lock when the app leaves the screen, or after the chosen time away.
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {

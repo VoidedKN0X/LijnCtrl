@@ -8,6 +8,7 @@ import com.vknxworks.lijnctrl.data.favourites.FavouritesRepository
 import com.vknxworks.lijnctrl.data.towns.TownRepository
 import com.vknxworks.lijnctrl.data.plan.TransitousPlanner
 import com.vknxworks.lijnctrl.data.lines.LineRepository
+import com.vknxworks.lijnctrl.data.lock.LockReset
 import com.vknxworks.lijnctrl.data.lock.LockVault
 import com.vknxworks.lijnctrl.data.settings.SettingsRepository
 import com.vknxworks.lijnctrl.ui.lock.AppLock
@@ -124,13 +125,24 @@ class AppContainer(val context: Context) {
         vault.disable()
     }
 
-    /** "Forgot PIN?": the sealed API key can't be read any more, so forget it. Saved stops stay. */
-    suspend fun forgetEverything() {
-        apiKey.clear()
-        com.vknxworks.lijnctrl.alerts.BusAlerts.forgetKey()
-        gtfsKey.clear()
-        AppLock.markUnlocked()
-        vault.disable()
+    /**
+     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so everything the app
+     * keeps in its own storage is erased with it (Android does that in one go and closes the app). Nothing outside
+     * that storage is touched.
+     * It is written down before anything goes and finished at the next start when it is cut off ([LockReset]).
+     */
+    fun resetLock() {
+        appScope.launch { runReset() }
+    }
+
+    /** At the start, before anything is shown: finishes a reset that was cut off. */
+    fun finishReset() {
+        if (vault.unfinishedReset != null) appScope.launch { runReset() }
+    }
+
+    private suspend fun runReset() {
+        val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("LijnCtrl erases everything") }
+        if (!ok) LockReset.tellFailed(context)
     }
 
     /** Locked: wipe the vault key and the readable API key from memory. */
