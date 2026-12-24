@@ -8,7 +8,7 @@
     <string name="welcome_title">Willkommen bei LijnCtrl</string>
     <string name="change_api_key">API-Schlüssel ändern</string>
     <string name="key_intro">LijnCtrl holt die Abfahrten direkt aus den offenen Daten von De Lijn. Dafür brauchst du deinen eigenen kostenlosen API-Schlüssel, den du in ein paar Minuten bekommst.</string>
-    <string name="key_unreadable_intro">Dein gespeicherter API-Schlüssel kann nicht mehr gelesen werden (das passiert, wenn der sichere Speicher des Smartphones zurückgesetzt wurde). Füge ihn erneut ein, um weiterzumachen. Deine gespeicherten Haltestellen sind noch da.</string>
+    <string name="key_unreadable_intro">Der gespeicherte API-Schlüssel lässt sich nicht öffnen: Der sichere Speicher des Smartphones gibt ihn nicht frei. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht, und LijnCtrl versucht es weiter. Füge deinen Schlüssel erneut ein, um weiterzumachen.</string>
     <string name="key_steps_title">So bekommst du einen Schlüssel</string>
     <string name="key_step_1">Erstelle ein kostenloses Konto im Entwicklerportal von De Lijn, data.delijn.be.</string>
     <string name="key_step_2">Abonniere unter Products das kostenlose Produkt Open Data. Ein Schlüssel deckt beide De-Lijn-APIs ab, die LijnCtrl nutzt (Abfahrten und Haltestellensuche).</string>
@@ -417,11 +417,11 @@
     <string name="add_to_home_screen">Zum Startbildschirm hinzufügen</string>
     <string name="shortcut_pin_failed">Dein Launcher hat die Verknüpfung nicht angenommen</string>
     <string name="unreadable_title">Gespeicherte Haltestellen lassen sich nicht öffnen</string>
-    <string name="unreadable_body">Deine gespeicherten Haltestellen, Linien und Routen sind verschlüsselt auf diesem Smartphone gespeichert, und der Schlüssel dazu fehlt im sicheren Speicher des Smartphones oder passt nicht mehr. Es wurde nichts gelöscht oder geändert. Versuche es zuerst erneut; auch ein Neustart des Smartphones kann helfen.</string>
+    <string name="unreadable_body">Deine gespeicherten Haltestellen, Linien und Routen liegen verschlüsselt auf diesem Smartphone, und der sichere Speicher des Smartphones gibt den Schlüssel dazu nicht heraus. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht oder geändert, und LijnCtrl versucht es weiter. Ein Neustart des Smartphones kann auch helfen.</string>
     <string name="unreadable_retry">Erneut versuchen</string>
     <string name="unreadable_start_empty">Leer beginnen</string>
     <string name="unreadable_start_empty_title">Ohne gespeicherte Daten beginnen?</string>
-    <string name="unreadable_start_empty_body">Tu das nur, wenn erneutes Versuchen nicht hilft. Die nicht lesbaren Haltestellen, Linien und Routen werden auf diesem Smartphone beiseitegelegt, nicht gelöscht, aber LijnCtrl zeigt sie nicht an. Dein API-Schlüssel und deine Einstellungen sind nicht betroffen.</string>
+    <string name="unreadable_start_empty_body">Tu das nur, wenn erneutes Versuchen nicht hilft. Was sich nicht öffnen lässt, bleibt auf diesem Smartphone, wird nicht gelöscht und kommt von selbst zurück, falls der Schlüssel je wieder funktioniert. Ohne den Schlüssel kann kein App-Update es öffnen. Dein API-Schlüssel und deine Einstellungen bleiben, wie sie sind. Danach kannst du unter Einstellungen eine Datei einlesen, die du früher exportiert hast.</string>
     <string name="copy">Kopieren</string>
     <string name="close">Schließen</string>
     <string name="share_departure">Abfahrt teilen</string>
@@ -494,4 +494,23 @@
     <string name="notify_public_leave">Zeit zum Aufbruch</string>
     <string name="exact_alarms_title">Pünktliche Erinnerungen</string>
     <string name="exact_alarms_body">Android kann eine Erinnerung bis zu einer Stunde zu spät zeigen, wenn das Smartphone still liegt. Tippe, um LijnCtrl das Stellen von Weckern zu erlauben (Wecker und Erinnerungen): Erinnerungen und Buswarnungen kommen dann auf die Minute.</string>
+
+    <string name="lock_no_answer">Der sichere Speicher des Smartphones hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Smartphone neu.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Smartphone wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Smartphone neu.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="lock_reset_keep_confirm">Zurücksetzen</string>
+    <string name="lock_key_lost_forgot">Ein späteres Update des Smartphones kann den Schlüssel zurückbringen. Ohne ihn kommst du nur mit „PIN vergessen?“ hinein, und das löscht alles, was LijnCtrl auf diesem Smartphone speichert.</string>
+    <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und deine Haltestellen behalten.</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Smartphone kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht.</string>
+    <string name="lock_renew_intro_reset">Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie vorher geht auch. Danach fragt LijnCtrl erneut nach deinem API-Schlüssel.</string>
+    <string name="lock_reset_keep">Sperre zurücksetzen, Haltestellen behalten</string>
+    <string name="lock_reset_keep_body">Deine gespeicherten Haltestellen, Linien, Routen und Einstellungen bleiben. Verloren gehen: dein API-Schlüssel von De Lijn (füge ihn erneut ein) und das Entsperren per Fingerabdruck (in den Einstellungen wieder einschalten). Danach wählst du eine neue PIN. Zuerst bestätigst du mit der Displaysperre deines Smartphones.</string>
+    <string name="not_saved">Nicht gespeichert: Der sichere Speicher des Smartphones gibt den Schlüssel nicht heraus. Nichts wurde geändert; versuche es gleich noch einmal.</string>
+    <string name="unreadable_notify_body">Abfahrtserinnerungen und Störungsmeldungen funktionieren deshalb gerade nicht. Der sichere Speicher des Smartphones gibt den Schlüssel nicht heraus. Nichts wurde gelöscht. Tippe, um LijnCtrl zu öffnen.</string>
 </resources>

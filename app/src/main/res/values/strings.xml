@@ -12,7 +12,7 @@
     <string name="welcome_title">Welcome to LijnCtrl</string>
     <string name="change_api_key">Change API key</string>
     <string name="key_intro">LijnCtrl gets departures straight from De Lijn\'s open data. For that you need your own free API key, which takes a couple of minutes to get.</string>
-    <string name="key_unreadable_intro">Your saved API key can\'t be read any more (this happens after the phone\'s secure storage is reset). Paste it again to carry on. Your saved stops are still here.</string>
+    <string name="key_unreadable_intro">The API key you saved can\'t be opened: the phone\'s secure storage doesn\'t give the key to it. That can happen after a phone update. Nothing was deleted, and LijnCtrl keeps trying. Paste your key again to carry on.</string>
     <string name="key_steps_title">How to get a key</string>
     <string name="key_step_1">Make a free account on De Lijn\'s developer portal, data.delijn.be.</string>
     <string name="key_step_2">Under Products, subscribe to the free Open Data product. One key covers both De Lijn APIs that LijnCtrl uses (departures and stop search).</string>
@@ -447,11 +447,11 @@
 
     <!-- Saved stops and routes are encrypted on the phone and can't be opened -->
     <string name="unreadable_title">Can\'t open your saved stops</string>
-    <string name="unreadable_body">Your saved stops, lines and routes are stored encrypted on this phone, and the key that opens them is missing from the phone\'s secure storage or no longer matches. Nothing has been deleted or changed. Try again first; restarting the phone can help too.</string>
+    <string name="unreadable_body">Your saved stops, lines and routes are stored encrypted on this phone, and the phone\'s secure storage doesn\'t give the key that opens them. That can happen after a phone update. Nothing has been deleted or changed, and LijnCtrl keeps trying. Restarting the phone can help too.</string>
     <string name="unreadable_retry">Try again</string>
     <string name="unreadable_start_empty">Start empty</string>
     <string name="unreadable_start_empty_title">Start with nothing saved?</string>
-    <string name="unreadable_start_empty_body">Only do this if trying again doesn\'t help. The saved stops, lines and routes that can\'t be opened are kept aside on this phone, not deleted, but LijnCtrl won\'t show them. Your API key and settings are not affected.</string>
+    <string name="unreadable_start_empty_body">Only do this if trying again doesn\'t help. What can\'t be opened is kept on this phone, not deleted, and comes back by itself if the key ever works again. Without the key, no app update can open it. Your API key and settings are not affected. You can then read in a file you exported before, under Settings.</string>
 
     <string name="copy">Copy</string>
     <string name="close">Close</string>
@@ -529,4 +529,23 @@
     <string name="notify_public_leave">Time to leave</string>
     <string name="exact_alarms_title">Reminders on time</string>
     <string name="exact_alarms_body">Android may show a reminder up to an hour late while the phone lies still. Tap to let LijnCtrl set alarms (Alarms &amp; reminders): reminders and bus alerts then come on the minute.</string>
+
+    <string name="lock_no_answer">The phone\'s secure storage didn\'t answer, so your PIN couldn\'t be checked. This doesn\'t count as a wrong try. Try again in a moment. If this keeps happening, restart the phone.</string>
+    <string name="lock_key_lost_fingerprint">Unlock with your fingerprint, then choose a PIN again. It can be the same one.</string>
+    <string name="lock_key_still_lost">The key still can\'t be used.</string>
+    <string name="lock_try_again">Try again</string>
+    <string name="lock_try_pin">Enter the PIN anyway</string>
+    <string name="lock_lost_fingerprint_changed">A fingerprint was added or removed on this phone, so the fingerprint can\'t open the lock either.</string>
+    <string name="lock_lost_fingerprint_failed">Your fingerprint couldn\'t open the lock. Nothing was changed. Try again, or restart the phone first.</string>
+    <string name="lock_renew_title">Choose your PIN again</string>
+    <string name="lock_renew_intro">The fingerprint opened the lock and nothing was lost. Choose a PIN of at least %1$d digits; the same one as before is fine.</string>
+    <string name="lock_reset_keep_confirm">Reset the lock</string>
+    <string name="lock_key_lost_forgot">A later phone update may bring the key back. Without it, the only way in is \"Forgot PIN?\", which erases everything LijnCtrl keeps on this phone.</string>
+    <string name="lock_key_lost_reset">You can reset the lock and keep your stops.</string>
+    <string name="lock_key_lost">Your PIN isn\'t wrong: this phone can\'t use the secure key behind it any more. That can happen after a phone update. Nothing was deleted.</string>
+    <string name="lock_renew_intro_reset">Choose a PIN of at least %1$d digits; the same one as before is fine. After this LijnCtrl asks for your API key again.</string>
+    <string name="lock_reset_keep">Reset the lock, keep saved stops</string>
+    <string name="lock_reset_keep_body">Your saved stops, lines, routes and settings stay. Lost: your De Lijn API key (paste it again) and fingerprint unlock (turn it on again in Settings). After this you choose a new PIN. You\'ll confirm with your phone\'s screen lock first.</string>
+    <string name="not_saved">Not saved: the phone\'s secure storage doesn\'t give the key. Nothing changed; try again in a moment.</string>
+    <string name="unreadable_notify_body">So reminders to leave and disruption alerts don\'t work now. The phone\'s secure storage doesn\'t give the key. Nothing was deleted. Tap to open LijnCtrl.</string>
 </resources>

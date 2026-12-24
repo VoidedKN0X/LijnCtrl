@@ -4,6 +4,7 @@ import android.content.Context
 import com.vknxworks.lijnctrl.data.lock.LockVault
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,6 +14,9 @@ import kotlinx.coroutines.launch
  * The De Lijn API key. On the phone it's always encrypted: with a Keystore key that never leaves the phone's
  * secure hardware, and, while the app lock is on, with the app PIN as well (sealed in [LockVault]). The
  * readable key only lives in memory while the app is unlocked, and is dropped the moment it locks.
+ *
+ * A saved key that can't be opened stays as it is until you save another one: it is tried again a few times, and at
+ * every start.
  */
 class ApiKeyStore(context: Context, private val vault: LockVault, scope: CoroutineScope, name: String = "api_key") {
     private val prefs = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -42,7 +46,31 @@ class ApiKeyStore(context: Context, private val vault: LockVault, scope: Corouti
         // it asks the phone's secure hardware (slow, StrongBox especially), so that happens off the main thread.
         val s = stored()
         if (s == null || LockVault.isSealed(s)) _loaded.value = true
-        else scope.launch(Dispatchers.Default) { ensureLoaded() }
+        else scope.launch(Dispatchers.Default) {
+            // Often it only took a moment: nothing is said yet.
+            if (KeystoreCrypto.decrypt(s.removePrefix(KS_PREFIX)) == null) delay(300)
+            ensureLoaded()
+            for (pause in listOf(1_000L, 4_000L, 15_000L, 60_000L, 300_000L)) {
+                if (!retry()) break
+                delay(pause)
+            }
+        }
+    }
+
+    /** Tries once more to read a key that couldn't be opened. True when it still can't. */
+    private fun retry(): Boolean = synchronized(loadLock) {
+        val s = stored()
+        if (_key.value != null || s == null || LockVault.isSealed(s)) return false
+        read(s)
+        _key.value == null
+    }
+
+    /** Opens [s] (not sealed with the PIN), and saves it with a new key when it is from an earlier version. */
+    private fun read(s: String) {
+        val sealed = s.removePrefix(KS_PREFIX)
+        val plain = KeystoreCrypto.decrypt(sealed) ?: return
+        _key.value = plain
+        if (KeystoreCrypto.isOld(sealed)) runCatching { KeystoreCrypto.encrypt(plain) }.onSuccess { write(KS_PREFIX + it) }
     }
 
     /**
@@ -52,7 +80,7 @@ class ApiKeyStore(context: Context, private val vault: LockVault, scope: Corouti
     private fun ensureLoaded() {
         synchronized(loadLock) {
             if (_loaded.value) return
-            stored()?.let { if (!LockVault.isSealed(it)) _key.value = KeystoreCrypto.decrypt(it.removePrefix(KS_PREFIX)) }
+            stored()?.let { if (!LockVault.isSealed(it)) read(it) }
             _loaded.value = true
         }
     }

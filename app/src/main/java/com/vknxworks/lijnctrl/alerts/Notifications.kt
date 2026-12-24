@@ -64,6 +64,34 @@ object Notifications {
                     .build(),
             )
 
+    private const val SAVED_UNREADABLE = 4720
+
+    /**
+     * An alert or reminder can't work: the saved stops and routes can't be opened. One notification, said again without a
+     * sound; it goes when they open ([savedReadable]).
+     */
+    fun savedUnreadable(context: Context, channel: String) {
+        if (!allowed(context)) return
+        ensureChannels(context)
+        val text = str(R.string.unreadable_notify_body)
+        val n = NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.notification_accent))
+            .setContentTitle(str(R.string.unreadable_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openApp(context, 4))
+            .build()
+        runCatching { context.getSystemService(NotificationManager::class.java)?.notify(SAVED_UNREADABLE, n) }
+    }
+
+    fun savedReadable(context: Context) {
+        runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(SAVED_UNREADABLE) }
+    }
+
     /** Opens the app (through the app lock, when it's on). */
     fun openApp(context: Context, request: Int = 0): PendingIntent = PendingIntent.getActivity(
         context,

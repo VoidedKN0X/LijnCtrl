@@ -70,6 +70,12 @@ object LeaveReminders {
     internal suspend fun fire(context: Context, toWork: Boolean, dueSec: Long) {
         val c = context.container
         c.saved.awaitReady()
+        if (c.saved.unreadable.value) {
+            // Whether this one is still on can't be told, nor for which days: said once, and asked again tomorrow.
+            Notifications.savedUnreadable(context, Notifications.LEAVE)
+            schedule(context.applicationContext, toWork, Instant.ofEpochSecond(dueSec).atZone(BRUSSELS).plusDays(1).toInstant())
+            return
+        }
         val data = c.saved.data.value
         val r = data.reminders.forDirection(toWork)
         val now = ZonedDateTime.now(BRUSSELS)
@@ -188,7 +194,9 @@ class LeaveReminderRestore : BroadcastReceiver() {
             try {
                 val saved = app.container.saved
                 saved.awaitReady()
-                LeaveReminders.sync(app, saved.data.value)
+                // Alarms are gone after a restart: without the saved data there is no telling which to set.
+                if (saved.unreadable.value) Notifications.savedUnreadable(app, Notifications.LEAVE)
+                else LeaveReminders.sync(app, saved.data.value)
             } catch (_: Exception) {
             } finally {
                 result.finish()

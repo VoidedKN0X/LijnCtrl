@@ -68,13 +68,10 @@ class LineRepository(context: Context, private val api: DeLijnApi, private val k
                 if (file.exists()) {
                     val bytes = file.readBytes()
                     val sealed = SealedFile.isSealed(bytes)
-                    // The cache is encrypted at rest. One that can't be opened is only a cache: it's deleted
-                    // and the lines are fetched again.
+                    // The cache is encrypted at rest. One that can't be opened is only a cache: the lines are fetched
+                    // again and it's written over.
                     val plain = if (!sealed) bytes else keys.get(create = false)?.let { key -> runCatching { SealedFile.open(key, bytes) }.getOrNull() }
-                    if (plain == null) {
-                        file.delete()
-                        return@runCatching
-                    }
+                    if (plain == null) return@runCatching
                     val cache = DeLijnApi.JSON.decodeFromString(LineCacheFile.serializer(), String(plain, Charsets.UTF_8))
                     // A cache from before encryption is replaced by its encrypted copy (or stays as it is if that fails).
                     if (!sealed) keys.get(create = true)?.let { key -> SealedFile.sealInPlace(key, file, File(file.parentFile, "lines.json.seal.tmp")) }
@@ -90,9 +87,9 @@ class LineRepository(context: Context, private val api: DeLijnApi, private val k
         runCatching {
             val tmp = File(file.parentFile, "lines.json.tmp")
             val plain = DeLijnApi.JSON.encodeToString(LineCacheFile.serializer(), LineCacheFile(_lines.value.values.toList(), colors, colorsAt)).toByteArray(Charsets.UTF_8)
-            // Encrypted when there's a data key; the ordinary file otherwise, as before.
-            val sealed = keys.get(create = true)?.let { key -> SealedFile.sealChecked(key, plain) }
-            tmp.writeBytes(sealed ?: plain)
+            // Never as an ordinary file: without a data key the lines just stay in memory.
+            val sealed = keys.get(create = true)?.let { key -> SealedFile.sealChecked(key, plain) } ?: return@runCatching
+            tmp.writeBytes(sealed)
             tmp.renameTo(file)
         }
     }

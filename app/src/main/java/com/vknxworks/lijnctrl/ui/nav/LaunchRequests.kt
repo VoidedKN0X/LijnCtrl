@@ -1,10 +1,8 @@
 package com.vknxworks.lijnctrl.ui.nav
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 import android.content.Intent
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository
 
 /** Where the app was asked to open from outside: a launcher shortcut or one of its own reminders. */
@@ -39,7 +37,8 @@ object LaunchRequests {
     /** Marks [intent] as one of LijnCtrl's own. */
     fun sign(context: Context, intent: Intent): Intent = intent.putExtra(EXTRA_TOKEN, token(context))
 
-    var pending by mutableStateOf<LaunchTarget?>(null)
+    /** What was asked for and not opened yet. */
+    val pending = MutableStateFlow<LaunchTarget?>(null)
 
     /** Reads [intent]; anything that isn't one of ours is ignored. */
     fun handle(context: Context, intent: Intent?) {
@@ -53,6 +52,6 @@ object LaunchRequests {
             ACTION_WORK_TO_HOME -> LaunchTarget.Commute(toWork = false)
             else -> null
         }
-        if (target != null) pending = target
+        if (target != null) pending.value = target
     }
 }

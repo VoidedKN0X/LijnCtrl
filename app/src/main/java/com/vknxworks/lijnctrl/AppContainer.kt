@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -126,6 +127,13 @@ class AppContainer(val context: Context) {
     }
 
     /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" the saved stops, lines and routes stay: they aren't encrypted with that key. The API keys were, so they have
+     * to be pasted again. The old lock stays until [pin] is saved, so cut off before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
+
+    /**
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so everything the app
      * keeps in its own storage is erased with it (Android does that in one go and closes the app). Nothing outside
      * that storage is touched.
@@ -166,6 +174,9 @@ class AppContainer(val context: Context) {
         // Leave reminders: their alarms follow what's saved (set, changed, turned off, Home or Work removed, a backup read in).
         appScope.launch {
             saved.awaitReady()
+            // Not while the saved data can't be opened: the alarms that are set stay, and say so when they go off.
+            saved.unreadable.first { !it }
+            com.vknxworks.lijnctrl.alerts.Notifications.savedReadable(context)
             saved.data.map { Triple(it.reminders, it.home != null, it.work != null) }.distinctUntilChanged().collect {
                 runCatching { com.vknxworks.lijnctrl.alerts.LeaveReminders.sync(context, saved.data.value) }
             }

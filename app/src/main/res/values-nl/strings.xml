@@ -8,7 +8,7 @@
     <string name="welcome_title">Welkom bij LijnCtrl</string>
     <string name="change_api_key">API-sleutel wijzigen</string>
     <string name="key_intro">LijnCtrl haalt vertrektijden rechtstreeks uit de open data van De Lijn. Daarvoor heb je je eigen gratis API-sleutel nodig, die je in een paar minuten hebt.</string>
-    <string name="key_unreadable_intro">Je bewaarde API-sleutel kan niet meer gelezen worden (dat gebeurt nadat de beveiligde opslag van de telefoon gewist werd). Plak ze opnieuw om verder te gaan. Je bewaarde haltes zijn er nog.</string>
+    <string name="key_unreadable_intro">De API-sleutel die je bewaarde, kan niet geopend worden: de beveiligde opslag van de telefoon geeft de sleutel ervan niet. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd, en LijnCtrl blijft proberen. Plak je sleutel opnieuw om verder te gaan.</string>
     <string name="key_steps_title">Zo krijg je een sleutel</string>
     <string name="key_step_1">Maak een gratis account op het ontwikkelaarsportaal van De Lijn, data.delijn.be.</string>
     <string name="key_step_2">Neem onder Products een abonnement op het gratis product Open Data. Eén sleutel dekt beide API\'s van De Lijn die LijnCtrl gebruikt (vertrektijden en haltes zoeken).</string>
@@ -412,11 +412,11 @@
     <string name="add_to_home_screen">Toevoegen aan startscherm</string>
     <string name="shortcut_pin_failed">Je launcher aanvaardde de snelkoppeling niet</string>
     <string name="unreadable_title">Je bewaarde haltes kunnen niet geopend worden</string>
-    <string name="unreadable_body">Je bewaarde haltes, lijnen en routes zijn versleuteld bewaard op deze telefoon, en de sleutel die ze opent ontbreekt in de beveiligde opslag van de telefoon of past niet meer. Er is niets verwijderd of veranderd. Probeer eerst opnieuw; de telefoon herstarten kan ook helpen.</string>
+    <string name="unreadable_body">Je bewaarde haltes, lijnen en routes zijn versleuteld bewaard op deze telefoon, en de beveiligde opslag van de telefoon geeft de sleutel niet die ze opent. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd of veranderd, en LijnCtrl blijft proberen. De telefoon herstarten kan ook helpen.</string>
     <string name="unreadable_retry">Opnieuw proberen</string>
     <string name="unreadable_start_empty">Leeg beginnen</string>
     <string name="unreadable_start_empty_title">Beginnen zonder iets bewaard?</string>
-    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. De bewaarde haltes, lijnen en routes die niet open kunnen, worden apart gezet op deze telefoon, niet verwijderd, maar LijnCtrl toont ze niet. Je API-sleutel en instellingen blijven zoals ze zijn.</string>
+    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. Wat niet open kan, blijft bewaard op deze telefoon, wordt niet verwijderd en komt vanzelf terug als de sleutel ooit weer werkt. Zonder de sleutel kan geen enkele update van de app het openen. Je API-sleutel en instellingen blijven zoals ze zijn. Daarna kun je bij Instellingen een bestand inlezen dat je eerder exporteerde.</string>
     <string name="copy">Kopiëren</string>
     <string name="close">Sluiten</string>
     <string name="share_departure">Vertrek delen</string>
@@ -489,4 +489,23 @@
     <string name="notify_public_leave">Tijd om te vertrekken</string>
     <string name="exact_alarms_title">Herinneringen op tijd</string>
     <string name="exact_alarms_body">Android kan een herinnering tot een uur te laat tonen als de telefoon stil ligt. Tik om LijnCtrl wekkers te laten instellen (Wekkers en herinneringen): herinneringen en busmeldingen komen dan op de minuut.</string>
+
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_key_lost_forgot">Een latere update van de telefoon kan de sleutel terugbrengen. Zonder sleutel kom je er alleen in met \"Pincode vergeten?\", en dat wist alles wat LijnCtrl op deze telefoon bewaart.</string>
+    <string name="lock_key_lost_reset">Je kunt de vergrendeling opnieuw instellen en je haltes houden.</string>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd.</string>
+    <string name="lock_renew_intro_reset">Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag. Daarna vraagt LijnCtrl je API-sleutel opnieuw.</string>
+    <string name="lock_reset_keep">Vergrendeling opnieuw instellen, haltes houden</string>
+    <string name="lock_reset_keep_body">Je bewaarde haltes, lijnen, routes en instellingen blijven. Wat verloren gaat: je API-sleutel van De Lijn (plak ze opnieuw) en ontgrendelen met je vingerafdruk (zet het weer aan bij Instellingen). Daarna kies je een nieuwe pincode. Je bevestigt eerst met de schermvergrendeling van je telefoon.</string>
+    <string name="not_saved">Niet bewaard: de beveiligde opslag van de telefoon geeft de sleutel niet. Er is niets veranderd; probeer het zo meteen opnieuw.</string>
+    <string name="unreadable_notify_body">Vertrekherinneringen en storingsmeldingen werken daardoor nu niet. De beveiligde opslag van de telefoon geeft de sleutel niet. Er is niets verwijderd. Tik om LijnCtrl te openen.</string>
 </resources>

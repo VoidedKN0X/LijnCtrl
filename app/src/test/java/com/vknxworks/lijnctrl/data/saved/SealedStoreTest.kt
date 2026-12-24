@@ -21,6 +21,10 @@ class SealedStoreTest {
 
     /** Stands in for the Android Keystore: a wrap only its own [secret] can undo. */
     private class FakeWrapper(var secret: Byte = 7, var broken: Boolean = false) : KeyWrapper {
+        /** [broken] only means: no answer right now. */
+        var busy = false
+        override fun isBusy(error: Throwable) = busy
+
         override fun wrap(plain: ByteArray): ByteArray {
             if (broken) throw IllegalStateException("keystore unavailable")
             return byteArrayOf(secret) + plain.map { (it + secret).toByte() }
@@ -37,10 +41,6 @@ class SealedStoreTest {
     private class FakeOld(var value: String? = null, var complete: Boolean = true, var failClear: Boolean = false) : OldHome<String> {
         var clears = 0
         override suspend fun read() = OldHome.Found(value ?: "", value != null, complete)
-        override suspend fun write(prev: String, next: String) {
-            value = next
-        }
-
         override suspend fun clear() {
             if (failClear) throw IllegalStateException("can't write the settings")
             clears++
@@ -55,6 +55,8 @@ class SealedStoreTest {
         encode = { it.toByteArray(Charsets.UTF_8) },
         decode = { bytes -> String(bytes, Charsets.UTF_8).also { if (it.startsWith("!")) throw IllegalArgumentException("damaged") } },
         scope = scope,
+        merge = { now, older -> listOf(now, older).filter { it.isNotEmpty() }.joinToString("+") },
+        retries = emptyList(),
     )
 
     @Test
@@ -76,23 +78,26 @@ class SealedStoreTest {
     }
 
     @Test
-    fun withoutAKeyEverythingStaysInTheSettingsStore() = runBlocking {
+    fun withoutAKeyNothingMovesAndNothingIsWrittenUnencrypted() = runBlocking {
         val dir = tempDir()
         val old = FakeOld("stops")
         val s = store(dir, old, FakeWrapper(broken = true))
         s.awaitReady()
         assertEquals("stops", s.data.value)
-        s.update { "more" }
-        assertEquals("more", old.value)
-        assertFalse(File(dir, "saved.json").exists())
-        assertFalse(File(dir, DataKeyStore.FILE).exists())
+        assertFalse(s.update { "more" })
+        assertEquals("stops", s.data.value)
+        assertEquals("stops", old.value)
+        assertTrue(dir.list()!!.isEmpty())
         // A later start with a working Keystore moves it.
         val later = store(dir, old)
         later.awaitReady()
-        assertEquals("more", later.data.value)
-        assertEquals(null, old.value)
+        waitFor { old.value == null }
+        assertEquals("stops", later.data.value)
         assertTrue(SealedFile.isSealed(File(dir, "saved.json")))
     }
+
+    /** The move into the file is part of the start, but nothing waits for it. */
+    private suspend fun waitFor(what: () -> Boolean) = kotlinx.coroutines.withTimeout(5_000) { while (!what()) kotlinx.coroutines.delay(5) }
 
     @Test
     fun valuesThatCantAllBeReadAreNotMoved() = runBlocking {
@@ -103,6 +108,13 @@ class SealedStoreTest {
         assertEquals("part", s.data.value)
         assertEquals("part", old.value)
         assertFalse(File(dir, "saved.json").exists())
+        // Something new is saved in the file; what couldn't be read stays where it was.
+        assertTrue(s.update { "part and new" })
+        assertEquals("part", old.value)
+        val next = store(dir, old)
+        next.awaitReady()
+        assertEquals("part and new", next.data.value)
+        assertEquals("part", old.value)
     }
 
     @Test
@@ -116,8 +128,9 @@ class SealedStoreTest {
         assertEquals("stops", s.data.value)
         assertEquals("stops", old.value)
         assertFalse(File(dir, "saved.json").exists())
-        s.update { "new" }
-        assertEquals("new", old.value)
+        assertFalse(s.update { "new" })
+        assertEquals("not saved, so it doesn't look saved", "stops", s.data.value)
+        assertEquals("stops", old.value)
     }
 
     @Test
@@ -163,9 +176,10 @@ class SealedStoreTest {
         // Starting empty keeps both aside, and saving works again with a new key.
         s.startEmpty()
         assertFalse(s.unreadable.value)
-        assertArrayEquals(onDisk, File(dir, "saved.json.unreadable").readBytes())
-        assertArrayEquals(keyOnDisk, File(dir, DataKeyStore.FILE + ".unreadable").readBytes())
-        s.update { "fresh" }
+        fun kept(name: String) = dir.listFiles()!!.filter { it.name.startsWith("$name.unreadable-") }.map { it.readBytes().toList() }
+        assertEquals(listOf(onDisk.toList()), kept("saved.json"))
+        assertTrue(keyOnDisk.toList() in kept(DataKeyStore.FILE))
+        assertTrue(s.update { "fresh" })
         assertTrue(SealedFile.isSealed(File(dir, "saved.json")))
         val again = store(dir, old, FakeWrapper(secret = 9))
         again.awaitReady()
@@ -203,5 +217,75 @@ class SealedStoreTest {
         s.awaitReady()
         assertEquals("stops", s.data.value)
         assertTrue(File(dir, "saved.json").exists())
+    }
+
+    /** Two keys: the one the released version used dies, and comes back after you started empty (twice). */
+    @Test
+    fun whatWasSetAsideJoinsTheRestOnceItOpens() = runBlocking {
+        val dir = tempDir()
+        val hw = object : KeyWrapper {
+            var made = 0
+            val dead = HashSet<Int>()
+            override fun wrap(plain: ByteArray) = byteArrayOf((++made).toByte()) + plain
+            override fun unwrap(wrapped: ByteArray) = if (wrapped[0].toInt() in dead) error("dead") else wrapped.drop(1).toByteArray()
+        }
+        for (text in listOf("first", "second")) {
+            val s = store(dir, FakeOld(), hw)
+            s.awaitReady()
+            if (s.unreadable.value) s.startEmpty()
+            assertTrue(s.update { text })
+            hw.dead += (1..hw.made)
+        }
+        val s = store(dir, FakeOld(), hw)
+        s.awaitReady()
+        assertTrue(s.unreadable.value)
+        s.startEmpty()
+        assertTrue(s.update { "third" })
+        assertEquals(2, dir.list()!!.count { it.startsWith("saved.json.unreadable") })
+        hw.dead.clear()
+        val back = store(dir, FakeOld(), hw)
+        back.awaitReady()
+        assertEquals(setOf("first", "second", "third"), back.data.value.split("+").toSet())
+        assertEquals(0, dir.list()!!.count { it.startsWith("saved.json.unreadable") })
+        val next = store(dir, FakeOld(), hw)
+        next.awaitReady()
+        assertEquals("saved with the rest", back.data.value, next.data.value)
+    }
+
+    @Test
+    fun aBusyKeystoreIsNotALostOne() = runBlocking {
+        val dir = tempDir()
+        store(dir, FakeOld("stops")).awaitReady()
+        waitFor { File(dir, "saved.json").exists() }
+        val before = dir.listFiles()!!.associate { it.name to it.readBytes().toList() }
+        val hw = FakeWrapper(broken = true).apply { busy = true }
+        val s = store(dir, FakeOld(), hw)
+        s.awaitReady()
+        assertTrue(s.unreadable.value)
+        assertFalse("only busy: starting empty isn't offered", s.mayStartEmpty.value)
+        assertFalse(s.update { "x" })
+        s.retry()
+        waitFor { s.mayStartEmpty.value }
+        assertEquals(before, dir.listFiles()!!.associate { it.name to it.readBytes().toList() })
+        hw.broken = false
+        s.retry()
+        waitFor { !s.unreadable.value }
+        assertEquals("stops", s.data.value)
+        waitFor { !s.mayStartEmpty.value }
+    }
+
+    @Test
+    fun aSealedFileWithoutAnyKeyFileIsLostNotAFirstStart() = runBlocking {
+        val dir = tempDir()
+        store(dir, FakeOld("stops")).awaitReady()
+        waitFor { File(dir, "saved.json").exists() }
+        dir.listFiles()!!.filter { it.name.startsWith("data.key") }.forEach { it.delete() }
+        val before = File(dir, "saved.json").readBytes()
+        val s = store(dir, FakeOld())
+        s.awaitReady()
+        assertTrue(s.unreadable.value)
+        assertTrue(s.mayStartEmpty.value)
+        assertFalse(s.update { "x" })
+        assertTrue(before.contentEquals(File(dir, "saved.json").readBytes()))
     }
 }

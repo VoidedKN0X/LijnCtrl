@@ -4,6 +4,18 @@ What changed in each LijnCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.31.2 (2026-12-24)
+
+Checked on a test phone (Galaxy S9, Android 16) with test builds, a made-up API key and made-up stops, without a connection to De Lijn. After the update from 0.31.1 the stops, the reminder, the API key and the PIN were still there, also when LijnCtrl was stopped at any step of moving its key. With a key that was made useless, nothing was changed or deleted, "Start empty" kept the old file, and everything came back together when the key worked again. The right PIN was no longer called wrong, and after a stand-in for the fingerprint a new PIN could be chosen. Not tried: a phone that really lost such a key (the test phone has no separate security chip), a real fingerprint, resetting the lock with the phone's screen lock in this app, and how reminders look and sound.
+
+### Fixed
+- **A phone update that breaks Android's secure key storage no longer costs you anything you add later.** LijnCtrl's keys are ordinary Android keys now, no longer kept in the separate security chip, which some phones can't use any more after a system update. Keys that still work move over by themselves, one step per start, without anything changing for you.
+- **Saved stops, lines, Home, Work and reminders that can't be opened are never overwritten or deleted.** LijnCtrl says so, keeps trying, and shows them again as soon as the key answers. "Start empty" is only offered when trying again didn't help, and keeps the old file on the phone. What was sealed with a key the phone has lost for good can't be opened by any update.
+- **Your PIN is no longer called wrong when the phone's key is the problem.** The lock page says what is going on, such a try doesn't count, and you can choose a new PIN after your fingerprint or the phone's screen lock.
+- **An API key that can't be read is kept,** and LijnCtrl says why it asks for it again.
+- **A shortcut or a "Time to leave" reminder no longer takes away a stop's name you are typing.** The route opens underneath, and the name stays.
+- **Turning the phone keeps what you were typing** and the page as it was, instead of building the page anew.
+
 ## v0.31.1 (2026-12-23)
 
 Checked on a phone before this release was published: a test build of this version with made-up answers instead of De Lijn's own. After the update from 0.31.0 with an app lock, the API key and a saved stop with its departures were still there. "Forgot PIN?", with the app stopped right after confirming, left none of the app's files behind. Not tried on a phone: confirming the reset with the phone's screen lock.

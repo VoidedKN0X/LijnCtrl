@@ -1,4 +1,5 @@
 package com.vknxworks.lijnctrl.ui.live
+import com.vknxworks.lijnctrl.ui.nav.rememberEditorPage
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.autofill.ContentDataType
@@ -78,7 +79,8 @@ fun GtfsKeyScreen() {
     val hasKey by c.gtfsKey.hasKey.collectAsStateWithLifecycle()
 
     // The typed key stays in memory only, never in the saved screen state Android keeps outside the app.
-    var key by remember { mutableStateOf("") }
+    val page = rememberEditorPage()
+    var key by remember(page) { page.keep("key") { mutableStateOf("") } }
     var visible by rememberSaveable { mutableStateOf(false) }
     var checking by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }

@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.ui.stops
 
+import com.vknxworks.lijnctrl.ui.nav.rememberEditorPage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -227,7 +228,9 @@ private fun StopCard(
     val scope = rememberCoroutineScope()
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     var menu by remember { mutableStateOf(false) }
-    var renaming by remember { mutableStateOf(false) }
+    // In memory only, and still there after a page opened from outside lay on top. Null: not renaming.
+    val page = rememberEditorPage()
+    var newName by remember(page, stop.key) { page.keep("name ${stop.key}") { mutableStateOf<String?>(null) } }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // The stop: its number (mono label) and name, tap to open it; the menu sits on the right.
@@ -256,7 +259,7 @@ private fun StopCard(
                     DropdownMenuItem(colors = com.vknxworks.lijnctrl.ui.components.ctrlMenuItemColors(),
                         text = { Text(stringResource(R.string.rename)) },
                         leadingIcon = { Icon(Icons.Outlined.Edit, null) },
-                        onClick = { menu = false; renaming = true },
+                        onClick = { menu = false; newName = stop.nickname.orEmpty() },
                     )
                     if (index > 0) DropdownMenuItem(colors = com.vknxworks.lijnctrl.ui.components.ctrlMenuItemColors(),
                         text = { Text(stringResource(R.string.move_up)) },
@@ -325,10 +328,9 @@ private fun StopCard(
         }
     }
 
-    if (renaming) {
-        var text by remember { mutableStateOf(stop.nickname.orEmpty()) }
+    newName?.let { text ->
         AlertDialog(
-            onDismissRequest = { renaming = false },
+            onDismissRequest = { newName = null },
             modifier = com.vknxworks.lijnctrl.ui.theme.CtrlDialogModifier,
             title = { Text(stringResource(R.string.rename_stop)) },
             text = {
@@ -336,7 +338,7 @@ private fun StopCard(
                     Text(stringResource(R.string.rename_stop_body, stop.name), style = MaterialTheme.typography.bodyMedium)
                     OutlinedTextField(
                         text,
-                        { text = it.take(40) },
+                        { newName = it.take(40) },
                         singleLine = true,
                         label = { Text(stringResource(R.string.name)) },
                         shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Control,
@@ -345,9 +347,9 @@ private fun StopCard(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { renaming = false; scope.launch { c.favourites.rename(stop.key, text) } }) { Text(stringResource(R.string.save)) }
+                TextButton(onClick = { newName = null; scope.launch { c.favourites.rename(stop.key, text) } }) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { newName = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

@@ -121,6 +121,7 @@ private fun UnreadableSaved() {
     val saved = LocalContext.current.container.saved
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf(false) }
+    val mayStartEmpty by saved.mayStartEmpty.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         MessageView(
             Icons.Outlined.Lock,
@@ -129,7 +130,8 @@ private fun UnreadableSaved() {
             actionLabel = stringResource(R.string.unreadable_retry),
             onAction = { saved.retry() },
         )
-        TextButton(onClick = { confirm = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
+        // Not while the secure storage is only busy: then trying again may be all it takes.
+        if (mayStartEmpty) TextButton(onClick = { confirm = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.unreadable_start_empty), color = CtrlColors.Muted)
         }
     }
@@ -177,44 +179,56 @@ private fun MainScaffold() {
     }
 
     // Launcher shortcuts: handled here, once the app is unlocked and has its key.
-    val launch = LaunchRequests.pending
     val context = LocalContext.current
-    androidx.compose.runtime.LaunchedEffect(launch) {
-        val target = launch ?: return@LaunchedEffect
-        LaunchRequests.pending = null
+    /** Back to the first page, but a key being typed stays under what opens. */
+    fun toStart() {
+        val typing = listOf<Any>(ApiKeyRoute, GtfsKeyRoute).any { runCatching { navController.getBackStackEntry(it) }.isSuccess }
+        if (!typing) navController.popBackStack(navController.graph.findStartDestination().id, inclusive = false)
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
         // The screens' graph has to be set up before anything can be opened.
-        navController.currentBackStackEntryFlow.first()
-        when (target) {
-            is LaunchTarget.Go -> {
-                com.vknxworks.lijnctrl.ui.plan.Shortcuts.reportUsed(context, target.slot)
-                val place = context.container.places.get(target.slot)
-                navController.popBackStack(navController.graph.findStartDestination().id, inclusive = false)
-                if (place == null) {
-                    // Not saved yet: pick the place first (it's then saved for next time).
-                    navController.navigate(PlanRoute) { launchSingleTop = true }
-                    navController.navigate(PickPlaceRoute(forFrom = false, saveAs = target.slot.name, thenPlan = true)) { launchSingleTop = true }
-                } else {
-                    com.vknxworks.lijnctrl.ui.plan.PlanState.goTo(place.toPoint(), plan = true)
-                    navController.navigate(PlanRoute) { launchSingleTop = true }
+        LaunchRequests.pending.handEach(ready = { navController.currentBackStackEntryFlow.first() }) { target ->
+            val places = context.container.places
+            when (target) {
+                is LaunchTarget.Go -> {
+                    val place = places.get(target.slot);
+                    {
+                        com.vknxworks.lijnctrl.ui.plan.Shortcuts.reportUsed(context, target.slot)
+                        toStart()
+                        if (place == null) {
+                            // Not saved yet: pick the place first (it's then saved for next time).
+                            navController.navigate(PlanRoute) { launchSingleTop = true }
+                            navController.navigate(PickPlaceRoute(forFrom = false, saveAs = target.slot.name, thenPlan = true)) { launchSingleTop = true }
+                        } else {
+                            com.vknxworks.lijnctrl.ui.plan.PlanState.goTo(place.toPoint(), plan = true)
+                            navController.navigate(PlanRoute) { launchSingleTop = true }
+                        }
+                    }
                 }
-            }
-            is LaunchTarget.Commute -> {
-                val home = context.container.places.get(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.HOME)
-                val work = context.container.places.get(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.WORK)
-                navController.popBackStack(navController.graph.findStartDestination().id, inclusive = false)
-                if (home != null && work != null) {
-                    com.vknxworks.lijnctrl.ui.plan.PlanState.between(
-                        (if (target.toWork) home else work).toPoint(),
-                        (if (target.toWork) work else home).toPoint(),
-                        plan = true,
-                    )
+                is LaunchTarget.Commute -> {
+                    val home = places.get(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.HOME)
+                    val work = places.get(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.WORK);
+                    {
+                        toStart()
+                        if (home != null && work != null) {
+                            com.vknxworks.lijnctrl.ui.plan.PlanState.between(
+                                (if (target.toWork) home else work).toPoint(),
+                                (if (target.toWork) work else home).toPoint(),
+                                plan = true,
+                            )
+                        }
+                        navController.navigate(PlanRoute) { launchSingleTop = true }
+                    }
                 }
-                navController.navigate(PlanRoute) { launchSingleTop = true }
             }
         }
     }
 
-    CompositionLocalProvider(LocalNavigator provides navigator) {
+    // What is being typed stays while a page opened from outside lies on top.
+    val shelf = remember(navController) { EditorShelf() }
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalEditorShelf provides shelf) {
+        // One navigation host for both layouts: turning the phone keeps the page you were on and what you typed.
+        val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController) } }
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             if (maxWidth >= 600.dp) {
                 // Tablets and unfolded foldables: a side rail.
@@ -242,10 +256,10 @@ private fun MainScaffold() {
                         }
                         Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { AppNavHost(navController) }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { host() }
                 }
             } else {
-                PhoneLayout(navController, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
+                PhoneLayout(host, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
             }
             PulseStatusBar(LocalCtrlColors.current.isDark)
         }
@@ -257,7 +271,7 @@ private fun MainScaffold() {
  * The bar shows on the main tabs; pushed screens get the full height.
  */
 @Composable
-private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, selectedIndex: Int, onSelect: (Int) -> Unit) {
+private fun PhoneLayout(host: @Composable () -> Unit, showTabs: Boolean, selectedIndex: Int, onSelect: (Int) -> Unit) {
     val density = LocalDensity.current
     var overlayHeight by remember { mutableStateOf(0.dp) }
 
@@ -268,7 +282,7 @@ private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, sel
                     .fillMaxSize()
                     .then(if (showTabs) Modifier else Modifier.navigationBarsPadding()),
             ) {
-                AppNavHost(navController)
+                host()
             }
             Box(
                 Modifier

@@ -1,4 +1,5 @@
 package com.vknxworks.lijnctrl.ui.setup
+import com.vknxworks.lijnctrl.ui.nav.rememberEditorPage
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.autofill.ContentDataType
@@ -87,12 +88,13 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
     SecureScreen()
 
     // Typed keys stay in memory only, never in the saved screen state Android keeps outside the app.
-    var key by remember { mutableStateOf("") }
+    val page = rememberEditorPage()
+    var key by remember(page) { page.keep("key") { mutableStateOf("") } }
     var visible by rememberSaveable { mutableStateOf(false) }
     var checking by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     // First start only: the optional live-bus key and whether to use Transitous, so setup is one screen.
-    var gtfs by remember { mutableStateOf("") }
+    var gtfs by remember(page) { page.keep("gtfs") { mutableStateOf("") } }
     var gtfsError by rememberSaveable { mutableStateOf<String?>(null) }
     var useTransitous by rememberSaveable { mutableStateOf(true) }
 

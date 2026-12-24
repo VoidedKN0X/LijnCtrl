@@ -67,7 +67,10 @@ object DisruptionAlerts {
         // In a fresh process the saved lists are read (and decrypted) a moment after start: wait for them. If they
         // can't be had (not read in time, or the saved file can't be opened), nothing is checked this time.
         kotlinx.coroutines.withTimeoutOrNull(10_000) { c.saved.awaitReady() } ?: return
-        if (c.saved.unreadable.value) return
+        if (c.saved.unreadable.value) {
+            Notifications.savedUnreadable(context, Notifications.DISRUPTIONS)
+            return
+        }
         val stops = c.saved.data.value.stops
         val lines = c.saved.data.value.lines
         // Stops and lines whose answer didn't fully come (busy API, timeout): what was already told about them is kept.

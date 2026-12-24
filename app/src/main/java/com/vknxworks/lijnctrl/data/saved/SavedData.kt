@@ -1,5 +1,11 @@
 package com.vknxworks.lijnctrl.data.saved
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import com.vknxworks.lijnctrl.data.plan.PlanHistoryRepository
+import com.vknxworks.lijnctrl.str
+import com.vknxworks.lijnctrl.R
+import android.widget.Toast
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -55,12 +61,25 @@ fun savedStore(context: Context, scope: CoroutineScope, keys: DataKeyStore): Sav
     encode = { DeLijnApi.JSON.encodeToString(SavedData.serializer(), it).toByteArray(Charsets.UTF_8) },
     decode = { DeLijnApi.JSON.decodeFromString(SavedData.serializer(), String(it, Charsets.UTF_8)) },
     scope = scope,
+    merge = SavedData::with,
+    onNotSaved = { scope.launch(Dispatchers.Main) { Toast.makeText(context, str(R.string.not_saved), Toast.LENGTH_LONG).show() } },
+)
+
+/** This, with what it doesn't have of [older]: saved data that couldn't be opened for a while. What is newer wins. */
+internal fun SavedData.with(older: SavedData): SavedData = SavedData(
+    stops = (stops + older.stops).distinctBy { it.key },
+    lines = (lines + older.lines).distinctBy { it.key },
+    filters = older.filters + filters,
+    history = (history + older.history).distinctBy { it.key }.sortedByDescending { it.plannedAt }.take(PlanHistoryRepository.MAX),
+    home = home ?: older.home,
+    work = work ?: older.work,
+    seen = seen + older.seen,
+    reminders = (reminders + older.reminders).distinctBy { it.toWork },
 )
 
 /**
  * The saved data as it was kept before it was encrypted: seven values in the settings store (DataStore), next to the
- * settings. Still read and written this way on a phone that has no data key; otherwise read once, moved into
- * the encrypted file and removed here (the settings themselves stay).
+ * settings. Read once, moved into the encrypted file and removed here (the settings themselves stay).
  */
 private class SettingsStoreHome(private val store: DataStore<Preferences>) : OldHome<SavedData> {
     private val stops = stringPreferencesKey("saved_stops")
@@ -103,32 +122,6 @@ private class SettingsStoreHome(private val store: DataStore<Preferences>) : Old
         val present = p.contains(stops) || p.contains(lines) || p.contains(filters) || p.contains(history) ||
             p.contains(home) || p.contains(work) || p.contains(seen) || p.contains(reminders)
         return OldHome.Found(data, present, complete)
-    }
-
-    /** Only the values that changed are written, each the way it always was. */
-    override suspend fun write(prev: SavedData, next: SavedData) {
-        store.edit { p ->
-            if (next.stops != prev.stops) p[stops] = DeLijnApi.JSON.encodeToString(stopList, next.stops)
-            if (next.lines != prev.lines) p[lines] = DeLijnApi.JSON.encodeToString(lineList, next.lines)
-            if (next.filters != prev.filters) {
-                if (next.filters.isEmpty()) p.remove(filters) else p[filters] = DeLijnApi.JSON.encodeToString(filterMap, next.filters)
-            }
-            if (next.history != prev.history) {
-                if (next.history.isEmpty()) p.remove(history) else p[history] = DeLijnApi.JSON.encodeToString(historyList, next.history)
-            }
-            if (next.home != prev.home) {
-                val h = next.home
-                if (h == null) p.remove(home) else p[home] = DeLijnApi.JSON.encodeToString(SavedPoint.serializer(), h)
-            }
-            if (next.work != prev.work) {
-                val w = next.work
-                if (w == null) p.remove(work) else p[work] = DeLijnApi.JSON.encodeToString(SavedPoint.serializer(), w)
-            }
-            if (next.seen != prev.seen) p[seen] = next.seen
-            if (next.reminders != prev.reminders) {
-                if (next.reminders.isEmpty()) p.remove(reminders) else p[reminders] = DeLijnApi.JSON.encodeToString(reminderList, next.reminders)
-            }
-        }
     }
 
     override suspend fun clear() {
