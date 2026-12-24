@@ -180,9 +180,9 @@ private fun MainScaffold() {
 
     // Launcher shortcuts: handled here, once the app is unlocked and has its key.
     val context = LocalContext.current
-    /** Back to the first page, but a key being typed stays under what opens. */
+    /** Back to the first page, but a key or password being typed stays under what opens. */
     fun toStart() {
-        val typing = listOf<Any>(ApiKeyRoute, GtfsKeyRoute).any { runCatching { navController.getBackStackEntry(it) }.isSuccess }
+        val typing = listOf<Any>(ApiKeyRoute, GtfsKeyRoute, ExportKeysRoute, ImportKeysRoute).any { runCatching { navController.getBackStackEntry(it) }.isSuccess }
         if (!typing) navController.popBackStack(navController.graph.findStartDestination().id, inclusive = false)
     }
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -320,6 +320,8 @@ private fun AppNavHost(navController: NavHostController) {
         composable<JourneyRoute> { JourneyScreen(it.toRoute<JourneyRoute>().index) }
         composable<LeaveRemindersRoute> { com.vknxworks.lijnctrl.ui.plan.LeaveRemindersScreen() }
         composable<GtfsKeyRoute> { com.vknxworks.lijnctrl.ui.live.GtfsKeyScreen() }
+        composable<ExportKeysRoute> { com.vknxworks.lijnctrl.ui.settings.ExportKeysScreen() }
+        composable<ImportKeysRoute> { com.vknxworks.lijnctrl.ui.settings.ImportKeysScreen() }
         composable<RouteMapRoute> { com.vknxworks.lijnctrl.ui.plan.RouteMapScreen(it.toRoute<RouteMapRoute>().index) }
 
         composable<StopRoute> { val r = it.toRoute<StopRoute>(); StopScreen(r.entity, r.number, r.name) }

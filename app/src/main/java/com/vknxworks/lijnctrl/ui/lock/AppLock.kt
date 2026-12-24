@@ -118,6 +118,9 @@ object AppLock {
     /** A PIN screen shown on top of the app: turning the lock on or off, or changing the PIN. */
     var request by mutableStateOf<PinRequest?>(null)
 
+    /** The PIN (or fingerprint) was right for a [PinRequest.CONFIRM]; whoever asked sets it back. */
+    var confirmed by mutableStateOf(false)
+
     /** Set by the app: wipes the vault key and drops the API key from memory. */
     var onLocked: () -> Unit = {}
 
@@ -210,6 +213,7 @@ object AppLock {
         renewing = null
         lockCount++
         request = null
+        confirmed = false
         onLocked()
     }
 
@@ -323,7 +327,7 @@ suspend fun awaitOnScreen(lifecycle: Lifecycle, windowInfo: WindowInfo) {
 }
 
 /** What a PIN screen on top of the app is for. */
-enum class PinRequest { ENABLE, CHANGE, DISABLE }
+enum class PinRequest { ENABLE, CHANGE, DISABLE, CONFIRM }
 
 tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -395,6 +399,16 @@ fun AppLockOverlay() {
                 verifyOnly = true,
                 cancellable = true,
                 onDone = { c.disableLock(); AppLock.request = null },
+                onCancel = { AppLock.request = null },
+            )
+            PinRequest.CONFIRM -> PinSetupScreen(
+                title = stringResource(R.string.keys_confirm_title),
+                intro = stringResource(R.string.keys_confirm_intro),
+                verifyCurrent = true,
+                verifyOnly = true,
+                fingerprint = true,
+                cancellable = true,
+                onDone = { AppLock.request = null; AppLock.confirmed = true },
                 onCancel = { AppLock.request = null },
             )
             null -> Unit
@@ -673,6 +687,8 @@ private fun PinSetupScreen(
     onDone: suspend (String) -> Unit,
     onCancel: () -> Unit,
     verifyOnly: Boolean = false,
+    /** The fingerprint does as well, when unlocking with it is on (and the PIN isn't due). */
+    fingerprint: Boolean = false,
 ) {
     val context = LocalContext.current
     val vault = context.container.vault
@@ -710,6 +726,27 @@ private fun PinSetupScreen(
         scope.launch {
             runCatching { onDone(newPin) }.onFailure { busy = false; wrong(context.getString(R.string.lock_save_failed)) }
         }
+    }
+
+    fun askFingerprint() {
+        val a = activity ?: return
+        if (busy || a.isFinishing || a.isDestroyed) return
+        val cipher = runCatching { vault.biometricUnlockCipher() }.getOrNull() ?: return
+        AppLock.biometricPrompt(
+            a,
+            title,
+            intro,
+            cipher,
+            onError = { message = it },
+        ) { unlocked -> if (vault.unlockWithBiometric(unlocked)) finish("") else message = context.getString(R.string.lock_fingerprint_failed) }
+    }
+    val bioAvailable = remember { fingerprint && vault.biometricEnabled && AppLock.biometricAvailable(context) && !vault.pinRequired() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val windowInfo = LocalWindowInfo.current
+    LaunchedEffect(Unit) {
+        if (!bioAvailable) return@LaunchedEffect
+        awaitOnScreen(lifecycle, windowInfo)
+        askFingerprint()
     }
 
     fun next() {
@@ -760,7 +797,7 @@ private fun PinSetupScreen(
         message = when {
             lockout > 0 -> stringResource(R.string.lock_too_many, ((lockout + 999) / 1000).toInt())
             message != null -> message!!
-            step == 0 -> stringResource(R.string.lock_enter_current_pin)
+            step == 0 -> if (verifyOnly) intro else stringResource(R.string.lock_enter_current_pin)
             step == 1 -> intro
             else -> stringResource(R.string.lock_repeat_pin)
         },
@@ -774,6 +811,7 @@ private fun PinSetupScreen(
         onConfirm = ::next,
         showConfirm = pin.length >= LockVault.PIN_MIN,
         confirmLabel = stringResource(if (step == 2 || (step == 0 && verifyOnly)) R.string.lock_done else R.string.lock_next),
+        onBiometric = if (bioAvailable) ({ askFingerprint() }) else null,
         bottom = { if (cancellable) TextButton(onClick = onCancel) { Text(stringResource(R.string.lock_cancel)) } },
     )
 }

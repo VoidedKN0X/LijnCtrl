@@ -147,8 +147,36 @@ class ApiKeyStore(context: Context, private val vault: LockVault, scope: Corouti
         }
     }
 
-    private companion object {
-        const val K_STORED = "stored"
-        const val KS_PREFIX = "ks1:"
+    companion object {
+        private const val K_STORED = "stored"
+        private const val KS_PREFIX = "ks1:"
+
+        /**
+         * Saves several keys as one: all of them are encrypted before the first is written, and when one can't be
+         * written the others get back what they had. False: nothing changed.
+         */
+        fun setAll(keys: List<Pair<ApiKeyStore, String>>): Boolean {
+            val ready = keys.map { (store, key) ->
+                store.ensureLoaded()
+                // With the lock on, only sealed with the PIN: not when the app was locked meanwhile.
+                val sealed = if (store.vault.enabled) store.vault.seal(key) else runCatching { KS_PREFIX + KeystoreCrypto.encrypt(key) }.getOrNull()
+                Triple(store, key, sealed ?: return false)
+            }
+            val before = mutableListOf<Pair<ApiKeyStore, String?>>()
+            for ((store, _, sealed) in ready) {
+                before += store to store.stored()
+                if (!store.prefs.edit().putString(K_STORED, sealed).commit()) {
+                    before.forEach { (s, old) -> s.write(old) }
+                    return false
+                }
+            }
+            for ((store, key, _) in ready) {
+                store._hasKey.value = true
+                store._key.value = key
+                // Locked while this was being saved: the readable key doesn't stay in memory.
+                if (store.vault.enabled && !store.vault.isOpen) store._key.value = null
+            }
+            return true
+        }
     }
 }

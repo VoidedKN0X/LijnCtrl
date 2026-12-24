@@ -55,7 +55,7 @@ class LockVault(context: Context, private val aliasPrefix: String) : ResetNote {
     override val unfinishedReset: String? get() = _reset
 
     override fun startReset(what: String) {
-        prefs.edit().putString(K_RESET, what).commit()
+        if (!prefs.edit().putString(K_RESET, what).commit()) throw java.io.IOException("The reset couldn't be written down")
         _reset = what
     }
 

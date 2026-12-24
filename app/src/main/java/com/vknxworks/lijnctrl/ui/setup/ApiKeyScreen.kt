@@ -28,6 +28,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DirectionsBus
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Visibility
@@ -68,6 +69,7 @@ import com.vknxworks.lijnctrl.ui.components.PillButton
 import com.vknxworks.lijnctrl.ui.components.friendlyMessage
 import com.vknxworks.lijnctrl.ui.lock.AppLock
 import com.vknxworks.lijnctrl.ui.lock.SecureScreen
+import com.vknxworks.lijnctrl.ui.settings.ImportKeysPage
 import com.vknxworks.lijnctrl.ui.theme.Gutter
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -97,6 +99,18 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
     var gtfs by remember(page) { page.keep("gtfs") { mutableStateOf("") } }
     var gtfsError by rememberSaveable { mutableStateOf<String?>(null) }
     var useTransitous by rememberSaveable { mutableStateOf(true) }
+    // Turned on or off here, not just left as it stands.
+    var transitousChosen by rememberSaveable { mutableStateOf(false) }
+    // The keys from a file made on another device, instead of typing them.
+    var importing by rememberSaveable { mutableStateOf(false) }
+    if (firstRun && importing) {
+        ImportKeysPage(onBack = { importing = false }, firstStart = true) { keys ->
+            importing = false
+            // Nobody may have seen that switch yet: it only counts when it was touched. Otherwise it stays off until asked for.
+            if (keys.api != null && transitousChosen) c.appScope.launch { c.settings.update { it.copy(useTransitous = useTransitous) } }
+        }
+        return
+    }
 
     fun openPortal() {
         runCatching {
@@ -177,6 +191,19 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
                     )
                     Spacer(Modifier.height(24.dp))
 
+                    if (firstRun) {
+                        Surface(shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card, color = MaterialTheme.colorScheme.surface, border = com.vknxworks.lijnctrl.ui.theme.CardBorder, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(stringResource(R.string.keys_have_file), style = MaterialTheme.typography.bodyMedium)
+                                OutlinedButton(onClick = { importing = true }, enabled = !checking, shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Control, border = com.vknxworks.lijnctrl.ui.theme.ControlBorder, colors = com.vknxworks.lijnctrl.ui.components.ctrlSecondaryButtonColors()) {
+                                    Icon(Icons.Outlined.FileUpload, null, Modifier.size(18.dp))
+                                    Spacer(Modifier.size(8.dp))
+                                    Text(stringResource(R.string.import_open))
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(16.dp))
+                    }
                     Surface(shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card, color = MaterialTheme.colorScheme.surface, border = com.vknxworks.lijnctrl.ui.theme.CardBorder, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(stringResource(R.string.key_steps_title), style = MaterialTheme.typography.titleMedium)
@@ -227,7 +254,7 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
                                         Text(stringResource(R.string.setup_transitous_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Spacer(Modifier.size(12.dp))
-                                    com.vknxworks.lijnctrl.ui.components.CtrlSwitch(checked = useTransitous, onCheckedChange = { useTransitous = it }, enabled = !checking)
+                                    com.vknxworks.lijnctrl.ui.components.CtrlSwitch(checked = useTransitous, onCheckedChange = { useTransitous = it; transitousChosen = true }, enabled = !checking)
                                 }
                                 // Live buses: the second, optional key.
                                 Text(stringResource(R.string.live_vehicles), style = MaterialTheme.typography.bodyLarge)

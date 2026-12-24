@@ -41,6 +41,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Disruptions on the departure board**: a departure hit by a disruption or diversion shows a warning you can tap open for the full message, and trip pages list the disruptions on their line
 - **Disruption messages** in English, Dutch, French or German: your phone's language until you pick one in Settings
 - **Export and import** your saved stops and lines, line filters, Home and Work and settings to a file (never your API keys, PIN or app lock and privacy switches); an import shows what it replaces and asks first
+- **API keys on more than one device:** export them to a file of their own, always encrypted with a password you choose, and import it on another phone or in [LijnCtrl for Linux](https://github.com/VoidedKN0X/LijnCtrl-Linux), also from the first page of a new install
 - **Rename** saved stops ("Home", "Work") and put them in your own order
 - **English, Dutch, French and German**, following your phone's language (no language setting in the app; disruption messages have their own setting, which follows the phone until you change it)
 - **Minutes to go or clock times**, always in Belgian time

@@ -70,9 +70,11 @@ import com.vknxworks.lijnctrl.R
 fun ScreenTopBar(
     title: String,
     showBack: Boolean = true,
+    /** Instead of going back in the main screens (the first page has none). */
+    onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val nav = LocalNavigator.current
+    val back = onBack ?: LocalNavigator.current::back
     Row(
         Modifier
             .fillMaxWidth()
@@ -83,7 +85,7 @@ fun ScreenTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showBack) {
-            CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = nav::back)
+            CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = back)
             Spacer(Modifier.width(14.dp))
         }
         Text(

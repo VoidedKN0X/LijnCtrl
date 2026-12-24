@@ -4,6 +4,19 @@ What changed in each LijnCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.32.0 (2026-12-24)
+
+Checked on a test phone (Galaxy S9, Android 16) with a test build, made-up keys and no connection to De Lijn: exporting with and without the app lock, a wrong PIN and the wait after five of them, cancelling at the PIN and in the file picker, LijnCtrl ended by Android while the picker was open, a wrong password, files that were cut off, made by a newer version or something else, a file with only the GTFS Realtime key, importing on the first page and in Settings, turning the phone while typing, light and dark, Dutch, French and German with large text. A file made on the phone opened in LijnCtrl for Linux and the other way round. After the update from 0.31.2 the keys, a saved stop, a reminder and the PIN were still there. Not tried: a real fingerprint (a stand-in was used), saving to a cloud folder, storage that fails while a file is being written, and a real key with De Lijn.
+
+### New
+- **Your API keys on more than one device, without looking them up again.** Settings > Export and import has **Export API keys** and **Import API keys**: a file with your De Lijn API key and, if you use one, your GTFS Realtime key. The file is always encrypted with a password you choose (at least 8 characters). With the app lock on, LijnCtrl asks for your PIN or fingerprint once more first. The same file works in LijnCtrl for Linux. Keep the file and the password apart: anyone with both can use your keys, and without the password nobody can open the file.
+- **"Import from a file" on the first page of a new install,** so you don't have to type a key there.
+- Before anything is saved, LijnCtrl says which keys are in the file and which ones they replace; the keys themselves are never shown. The other export, with your stops and settings, stays as it was: without keys.
+
+### Fixed
+- **Saving your stops, lines, Home, Work and reminders is safer when the phone's storage fails halfway:** a file that was cut off or couldn't be put in its place is kept aside instead of being taken for an empty list, and the only good copy is never overwritten.
+- **"Forgot PIN?" stops when it can't write down that it started,** instead of erasing only a part.
+
 ## v0.31.2 (2026-12-24)
 
 Checked on a test phone (Galaxy S9, Android 16) with test builds, a made-up API key and made-up stops, without a connection to De Lijn. After the update from 0.31.1 the stops, the reminder, the API key and the PIN were still there, also when LijnCtrl was stopped at any step of moving its key. With a key that was made useless, nothing was changed or deleted, "Start empty" kept the old file, and everything came back together when the key worked again. The right PIN was no longer called wrong, and after a stand-in for the fingerprint a new PIN could be chosen. Not tried: a phone that really lost such a key (the test phone has no separate security chip), a real fingerprint, resetting the lock with the phone's screen lock in this app, and how reminders look and sound.

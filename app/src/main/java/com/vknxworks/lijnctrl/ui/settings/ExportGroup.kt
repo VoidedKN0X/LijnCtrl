@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,9 @@ import com.vknxworks.lijnctrl.ui.components.ConfirmDialog
 import com.vknxworks.lijnctrl.ui.components.Group
 import com.vknxworks.lijnctrl.ui.components.GroupRow
 import com.vknxworks.lijnctrl.ui.lock.AppLock
+import com.vknxworks.lijnctrl.ui.nav.ExportKeysRoute
+import com.vknxworks.lijnctrl.ui.nav.ImportKeysRoute
+import com.vknxworks.lijnctrl.ui.nav.LocalNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,12 +36,14 @@ import java.time.OffsetDateTime
 
 /**
  * Export and import of saved stops and settings: a JSON file in a place you pick. No API keys, no PIN, no security
- * switches; an import shows what it will replace and asks first.
+ * switches; an import shows what it will replace and asks first. The API keys have a file and pages of their own
+ * ([ExportKeysScreen]).
  */
 @Composable
 fun ExportGroup() {
     val context = LocalContext.current
     val c = context.container
+    val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<SettingsExport?>(null) }
 
@@ -93,6 +99,21 @@ fun ExportGroup() {
                 AppLock.expectReturn()
                 open.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
             },
+        )
+        // A file of their own, always with a password.
+        GroupRow(
+            stringResource(R.string.keys_export),
+            stringResource(R.string.keys_export_sub),
+            icon = Icons.Outlined.Key,
+            showChevron = true,
+            onClick = { nav.navigate(ExportKeysRoute) },
+        )
+        GroupRow(
+            stringResource(R.string.keys_import),
+            stringResource(R.string.keys_import_sub),
+            icon = Icons.Outlined.Key,
+            showChevron = true,
+            onClick = { nav.navigate(ImportKeysRoute) },
         )
     }
 

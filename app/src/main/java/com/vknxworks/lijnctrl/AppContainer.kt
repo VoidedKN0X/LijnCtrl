@@ -107,6 +107,23 @@ class AppContainer(val context: Context) {
     val planHistory = com.vknxworks.lijnctrl.data.plan.PlanHistoryRepository(saved, appScope)
     val places = com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository(saved, appScope)
 
+    /**
+     * The saved keys for a file ([com.vknxworks.lijnctrl.data.backup.KeysFile]). Null when there are none, or when one of
+     * them can't be opened right now: a file with only a part of them would look complete. Off the main thread.
+     */
+    fun keysToExport(): com.vknxworks.lijnctrl.data.backup.ApiKeys? {
+        val api = apiKey.current()
+        val gtfs = gtfsKey.current()
+        if ((api == null && apiKey.hasKey.value) || (gtfs == null && gtfsKey.hasKey.value)) return null
+        return com.vknxworks.lijnctrl.data.backup.ApiKeys(api, gtfs).takeIf { !it.isEmpty }
+    }
+
+    /** Saves the keys from a file; a key that isn't in it stays as it is. False: nothing changed. */
+    suspend fun importKeys(keys: com.vknxworks.lijnctrl.data.backup.ApiKeys): Boolean = withContext(Dispatchers.Default) {
+        // The De Lijn key last: with it, the first page makes way for the app.
+        ApiKeyStore.setAll(listOfNotNull(keys.gtfs?.let { gtfsKey to it }, keys.api?.let { apiKey to it }))
+    }
+
     /** The app lock is on. */
     val lockEnabled: Boolean get() = vault.enabled
 

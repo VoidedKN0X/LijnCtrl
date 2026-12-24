@@ -219,6 +219,59 @@ class SealedStoreTest {
         assertTrue(File(dir, "saved.json").exists())
     }
 
+    /** The newest save never took the file's place, and can't now either: it is the only copy there is. */
+    @Test
+    fun theOnlyCopyIsNeverTakenForNothingSaved() = runBlocking {
+        val dir = tempDir()
+        store(dir, FakeOld("stops")).awaitReady()
+        val file = File(dir, "saved.json")
+        waitFor { file.exists() }
+        val tmp = File(dir, "saved.json.tmp")
+        assertTrue(file.renameTo(tmp))
+        val before = tmp.readBytes()
+        // Nothing in this folder can be renamed.
+        assertTrue(dir.setWritable(false))
+        try {
+            val s = store(dir, FakeOld())
+            s.awaitReady()
+            assertTrue(s.unreadable.value)
+            assertFalse(s.update { "new" })
+            assertTrue(before.contentEquals(tmp.readBytes()))
+            dir.setWritable(true)
+            s.retry()
+            waitFor { !s.unreadable.value }
+            assertEquals("stops", s.data.value)
+        } finally {
+            dir.setWritable(true)
+        }
+    }
+
+    @Test
+    fun aFirstSaveThatWasCutOffDoesntCloseTheApp() = runBlocking {
+        val dir = tempDir()
+        val first = store(dir, FakeOld("stops"))
+        first.awaitReady()
+        val file = File(dir, "saved.json")
+        waitFor { file.exists() }
+        val half = file.readBytes().dropLast(3).toByteArray()
+        assertTrue(file.delete())
+        File(dir, "saved.json.tmp").writeBytes(half)
+        val s = store(dir, FakeOld())
+        s.awaitReady()
+        assertFalse(s.unreadable.value)
+        assertTrue(s.update { "new" })
+        // Kept, not deleted.
+        val kept = dir.listFiles()!!.single { it.name.startsWith("saved.json.cutoff-") }
+        assertTrue(half.contentEquals(kept.readBytes()))
+        // Without its key nobody can say that it was cut off.
+        assertTrue(file.delete())
+        File(dir, "saved.json.tmp").writeBytes(half)
+        val busy = store(dir, FakeOld(), FakeWrapper(broken = true))
+        busy.awaitReady()
+        assertTrue(busy.unreadable.value)
+        assertTrue(half.contentEquals(File(dir, "saved.json.tmp").readBytes()))
+    }
+
     /** Two keys: the one the released version used dies, and comes back after you started empty (twice). */
     @Test
     fun whatWasSetAsideJoinsTheRestOnceItOpens() = runBlocking {
