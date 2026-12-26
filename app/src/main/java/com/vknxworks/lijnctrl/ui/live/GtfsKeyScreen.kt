@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -76,6 +75,7 @@ fun GtfsKeyScreen() {
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     SecureScreen()
+    val notSaved = stringResource(R.string.not_saved)
     val hasKey by c.gtfsKey.hasKey.collectAsStateWithLifecycle()
 
     // The typed key stays in memory only, never in the saved screen state Android keeps outside the app.
@@ -94,9 +94,10 @@ fun GtfsKeyScreen() {
         scope.launch {
             runCatching { c.live.check(k) }
                 .onSuccess {
-                    c.gtfsKey.set(k)
-                    key = ""
-                    nav.back()
+                    if (c.gtfsKey.set(k)) {
+                        key = ""
+                        nav.back()
+                    } else error = notSaved
                 }
                 .onFailure { error = it.friendlyMessage() }
             checking = false
@@ -167,7 +168,7 @@ fun GtfsKeyScreen() {
                 modifier = Modifier.fillMaxWidth(),
             )
             if (hasKey) {
-                TextButton(onClick = { c.gtfsKey.clear() }) {
+                TextButton(onClick = { if (!c.gtfsKey.clear()) error = notSaved }) {
                     Text(stringResource(R.string.gtfs_key_remove), color = MaterialTheme.colorScheme.error)
                 }
             }

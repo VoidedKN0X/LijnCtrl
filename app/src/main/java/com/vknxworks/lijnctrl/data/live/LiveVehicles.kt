@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.data.live
 
+import com.vknxworks.lijnctrl.data.api.SignIns
 import com.vknxworks.lijnctrl.R
 import com.vknxworks.lijnctrl.data.api.ApiException
 import com.vknxworks.lijnctrl.data.api.DeLijnApi
@@ -42,12 +43,23 @@ data class LiveFix(
  * both agree on: the stop numbers it's heading to and when it's expected there. The feed (about 250 KB) is
  * downloaded at most once every [MIN_AGE_MS], however many trips are being followed.
  */
-class LiveVehicles(private val http: OkHttpClient, private val key: () -> String?) {
+class LiveVehicles(
+    private val http: OkHttpClient,
+    /** Whether De Lijn refused the saved key: then it isn't sent again by itself. */
+    private val signIn: () -> SignIns.SignIn? = { null },
+    private val key: () -> String?,
+) {
     private val mutex = Mutex()
     private var cached: RtFeed? = null
     private var cachedAt = 0L
 
     val hasKey: Boolean get() = !key().isNullOrBlank()
+
+    /** With the saved key. */
+    private suspend fun ask(k: String, query: Map<String, String> = emptyMap()): RtFeed {
+        val saved = signIn() ?: return download(k, query)
+        return saved.send({ ApiException(401, str(R.string.gtfs_key_refused)) }, { it is ApiException && it.code == 401 }) { download(k, query) }
+    }
 
     private suspend fun download(k: String, query: Map<String, String> = emptyMap()): RtFeed = withContext(Dispatchers.IO) {
         val url = "https://${DeLijnApi.HOST}/gtfs/v3/realtime".toHttpUrl().newBuilder()
@@ -71,7 +83,7 @@ class LiveVehicles(private val http: OkHttpClient, private val key: () -> String
         val k = key()?.takeIf { it.isNotBlank() } ?: return null
         return mutex.withLock {
             val now = System.currentTimeMillis()
-            cached?.takeIf { now - cachedAt < MIN_AGE_MS } ?: download(k).also {
+            cached?.takeIf { now - cachedAt < MIN_AGE_MS } ?: ask(k).also {
                 cached = it
                 cachedAt = now
             }
@@ -125,7 +137,7 @@ class LiveVehicles(private val http: OkHttpClient, private val key: () -> String
     suspend fun follow(vehicleId: String): LiveFix? {
         val k = key()?.takeIf { it.isNotBlank() } ?: return null
         if (filterWorks == false) return feed()?.let { find(it, vehicleId) }
-        val f = download(k, mapOf("vehicleid" to vehicleId))
+        val f = ask(k, mapOf("vehicleid" to vehicleId))
         if (f.entityCount > 10) {
             // The filter was ignored and this is the whole feed: keep it as the cached copy and stop asking per vehicle.
             filterWorks = false

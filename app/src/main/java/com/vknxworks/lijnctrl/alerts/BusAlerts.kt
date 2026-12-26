@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.alerts
 
+import com.vknxworks.lijnctrl.data.api.SignIns
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -48,9 +49,14 @@ data class BusAlert(
     val departureSec: Long,
     val live: Boolean,
     val misses: Int = 0,
+    /** It has asked De Lijn, also when the saved key had been refused before. */
+    val asked: Boolean = false,
 ) {
     val id: String get() = "${request.entity}_${request.line}_${request.direction}_${request.trip}_${request.stop}"
     val departure: Instant get() = Instant.ofEpochSecond(departureSec)
+
+    /** Without an answer the key's try is still there ([refused] is false then), and the next check asks again. */
+    fun afterAsking(refused: Boolean) = copy(asked = asked || refused)
 }
 
 /**
@@ -140,18 +146,22 @@ object BusAlerts {
     private val checking = Mutex()
 
     private suspend fun checkLocked(context: Context, id: String) {
-        val alert = all(context).firstOrNull { it.id == id } ?: return
-        val req = alert.request
+        val saved = all(context).firstOrNull { it.id == id } ?: return
+        val signIns = context.container.signIns
+        // A missed bus is worse than one refused request: each alert asks De Lijn once, also with a key it refused before.
+        if (!saved.asked) signIns.tryAgain(SignIns.API)
+        val req = saved.request
         val key = context.container.apiKey.current() ?: keyCopy
         val now = Instant.now()
         if (key.isNullOrBlank()) {
             // Locked, and the app was ended since the alert was set: no refresh, the last known time stands.
-            apply(context, alert, AlertTiming.next(now, req.minutesBefore, alert.departure))
+            apply(context, saved, AlertTiming.next(now, req.minutesBefore, saved.departure))
             return
         }
         val list = withTimeoutOrNull(15_000) {
-            runCatching { DepartureRepository(DeLijnApi(context.container.http) { key }).upcoming(StopKey(req.entity, req.stop), 30) }.getOrNull()
+            runCatching { DepartureRepository(DeLijnApi(context.container.http, { signIns.of(SignIns.API) }) { key }).upcoming(StopKey(req.entity, req.stop), 30) }.getOrNull()
         }
+        val alert = saved.afterAsking(signIns.of(SignIns.API).isRefused)
         if (list == null) {
             apply(context, alert, AlertTiming.whenNoData(Instant.now(), req.minutesBefore, alert.departure))
             return

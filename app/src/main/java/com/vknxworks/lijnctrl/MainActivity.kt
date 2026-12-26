@@ -1,5 +1,7 @@
 package com.vknxworks.lijnctrl
 
+import com.vknxworks.lijnctrl.ui.components.NotSavedNotice
+import com.vknxworks.lijnctrl.ui.components.SettingsNotice
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -55,6 +57,8 @@ class MainActivity : ComponentActivity() {
             com.vknxworks.lijnctrl.ui.nav.LaunchRequests.handle(this, intent)
         }
         val c = container
+        // The app was opened: a key that De Lijn refused may be sent once more.
+        if (savedInstanceState == null) c.signIns.newStart()
         // The launcher shortcuts are handed to Android in the background, not while the first screen is being set up.
         c.appScope.launch { com.vknxworks.lijnctrl.ui.plan.Shortcuts.publish(applicationContext) }
         setContent {
@@ -81,6 +85,8 @@ class MainActivity : ComponentActivity() {
                     if (!locked) {
                         Box(if (covered) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) {
                             savedRoot.SaveableStateProvider("root") { AppRoot() }
+                            if (!covered) SettingsNotice(c.settings.safe)
+                            NotSavedNotice(c.settings.notSaved)
                         }
                     }
                     // Closing (Back on the first screen, swiped away): the app may lock as it goes, but the lock

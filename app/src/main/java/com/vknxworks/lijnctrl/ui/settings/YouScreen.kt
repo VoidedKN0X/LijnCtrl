@@ -176,8 +176,8 @@ fun YouScreen() {
             onDismiss = { confirmRemove = false },
         ) {
             confirmRemove = false
-            c.apiKey.clear()
-            com.vknxworks.lijnctrl.alerts.BusAlerts.forgetKey()
+            if (c.apiKey.clear()) com.vknxworks.lijnctrl.alerts.BusAlerts.forgetKey()
+            else android.widget.Toast.makeText(context, R.string.not_saved, android.widget.Toast.LENGTH_LONG).show()
         }
     }
 }

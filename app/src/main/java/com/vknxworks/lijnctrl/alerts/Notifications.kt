@@ -92,6 +92,30 @@ object Notifications {
         runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(SAVED_UNREADABLE) }
     }
 
+    private const val KEY_REFUSED = 4721
+
+    /** De Lijn refused the saved API key, so disruption alerts have stopped. False: notifications aren't allowed. */
+    fun keyRefused(context: Context): Boolean {
+        if (!allowed(context)) return false
+        ensureChannels(context)
+        val text = str(R.string.key_refused_notify_body)
+        val n = NotificationCompat.Builder(context, DISRUPTIONS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.notification_accent))
+            .setContentTitle(str(R.string.key_refused_notify_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setAutoCancel(true)
+            .setContentIntent(openApp(context, 5))
+            .build()
+        return runCatching { context.getSystemService(NotificationManager::class.java)!!.notify(KEY_REFUSED, n) }.isSuccess
+    }
+
+    fun keyWorks(context: Context) {
+        runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(KEY_REFUSED) }
+    }
+
     /** Opens the app (through the app lock, when it's on). */
     fun openApp(context: Context, request: Int = 0): PendingIntent = PendingIntent.getActivity(
         context,

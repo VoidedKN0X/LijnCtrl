@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.data.auth
 
+import java.io.IOException
 import android.content.Context
 import com.vknxworks.lijnctrl.data.lock.LockVault
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +19,14 @@ import kotlinx.coroutines.launch
  * A saved key that can't be opened stays as it is until you save another one: it is tried again a few times, and at
  * every start.
  */
-class ApiKeyStore(context: Context, private val vault: LockVault, scope: CoroutineScope, name: String = "api_key") {
+class ApiKeyStore(
+    context: Context,
+    private val vault: LockVault,
+    scope: CoroutineScope,
+    name: String = "api_key",
+    /** Another key was saved, or this one removed. */
+    private val onChanged: () -> Unit = {},
+) {
     private val prefs = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     private val _hasKey = MutableStateFlow(prefs.contains(K_STORED))
@@ -93,24 +101,27 @@ class ApiKeyStore(context: Context, private val vault: LockVault, scope: Corouti
 
     private fun stored(): String? = prefs.getString(K_STORED, null)
 
-    private fun write(value: String?) {
-        prefs.edit().apply { if (value == null) remove(K_STORED) else putString(K_STORED, value) }.commit()
-        _hasKey.value = value != null
+    /** On the disk when this returns. False: what was saved before is still there. */
+    private fun write(value: String?): Boolean {
+        val before = stored()
+        fun put(v: String?) = prefs.edit().apply { if (v == null) remove(K_STORED) else putString(K_STORED, v) }
+        val ok = put(value).commit()
+        // Android keeps the new value in memory also when it couldn't be saved.
+        if (!ok) put(before).apply()
+        _hasKey.value = (if (ok) value else before) != null
+        return ok
     }
 
-    /** Saves a new key: sealed with the PIN when the app lock is on, otherwise with the Keystore only. */
-    fun set(key: String) {
-        ensureLoaded()
-        val trimmed = key.trim()
-        val sealed = if (vault.enabled) vault.seal(trimmed) else null
-        write(sealed ?: (KS_PREFIX + KeystoreCrypto.encrypt(trimmed)))
-        _key.value = trimmed
-    }
+    /** Saves a new key: sealed with the PIN when the app lock is on, otherwise with the Keystore only. False: nothing changed. */
+    fun set(key: String): Boolean = setAll(listOf(this to key.trim()))
 
-    fun clear() {
+    /** False: the key couldn't be removed, and is still there. */
+    fun clear(): Boolean {
         ensureLoaded()
-        write(null)
+        if (!write(null)) return false
         _key.value = null
+        onChanged()
+        return true
     }
 
     /** The app lock was just turned on: seal the key with the PIN from now on. */
@@ -120,11 +131,18 @@ class ApiKeyStore(context: Context, private val vault: LockVault, scope: Corouti
         vault.seal(plain)?.let(::write)
     }
 
-    /** The app lock is being turned off (the vault is still open): back to Keystore-only encryption. */
+    /**
+     * The app lock is being turned off (the vault is still open): back to Keystore-only encryption. Throws when that isn't
+     * on the disk: without the lock the sealed key would be lost.
+     */
     fun unseal() {
         ensureLoaded()
-        val plain = _key.value ?: stored()?.let(vault::open) ?: return
-        write(KS_PREFIX + KeystoreCrypto.encrypt(plain))
+        val s = stored() ?: return
+        // Not sealed with the lock: nothing of it goes.
+        if (!LockVault.isSealed(s)) return
+        // Sealed with an earlier lock whose key is gone: no use with or without this one.
+        val plain = vault.open(s) ?: if (vault.isOpen) return else throw IOException("locked")
+        if (!write(KS_PREFIX + KeystoreCrypto.encrypt(plain))) throw IOException("not saved")
         _key.value = plain
     }
 
@@ -173,6 +191,7 @@ class ApiKeyStore(context: Context, private val vault: LockVault, scope: Corouti
             for ((store, key, _) in ready) {
                 store._hasKey.value = true
                 store._key.value = key
+                store.onChanged()
                 // Locked while this was being saved: the readable key doesn't stay in memory.
                 if (store.vault.enabled && !store.vault.isOpen) store._key.value = null
             }

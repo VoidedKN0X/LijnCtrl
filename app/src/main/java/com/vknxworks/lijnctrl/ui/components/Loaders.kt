@@ -1,4 +1,6 @@
 package com.vknxworks.lijnctrl.ui.components
+import com.vknxworks.lijnctrl.container
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
@@ -122,7 +124,12 @@ fun LoadingView(modifier: Modifier = Modifier) {
 
 @Composable
 fun ErrorView(message: String, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
-    MessageView(Icons.Outlined.ErrorOutline, stringResource(R.string.couldn_t_load_this), message, modifier, actionLabel = onRetry?.let { stringResource(R.string.retry) }, onAction = onRetry)
+    val c = LocalContext.current.container
+    MessageView(
+        Icons.Outlined.ErrorOutline, stringResource(R.string.couldn_t_load_this), message, modifier,
+        actionLabel = onRetry?.let { stringResource(R.string.retry) },
+        onAction = onRetry?.let { retry -> { c.tryKeysAgain(); retry() } },
+    )
 }
 
 @Composable

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -147,12 +146,18 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
                 gtfsError = runCatching { c.live.check(gtfs) }.exceptionOrNull()?.friendlyMessage()
                 checking = false
                 if (gtfsError != null) return@launch
-                c.gtfsKey.set(gtfs)
+                if (!c.gtfsKey.set(gtfs)) {
+                    gtfsError = str(R.string.not_saved)
+                    return@launch
+                }
                 gtfs = ""
             }
             if (error == null) {
                 if (firstRun) c.settings.update { it.copy(useTransitous = useTransitous) }
-                c.apiKey.set(k)
+                if (!c.apiKey.set(k)) {
+                    error = str(R.string.not_saved)
+                    return@launch
+                }
                 key = ""
                 onDone()
             }

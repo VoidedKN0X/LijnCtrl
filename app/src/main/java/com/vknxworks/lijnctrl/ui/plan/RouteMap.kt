@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Directions
@@ -116,7 +115,7 @@ private sealed interface LiveState {
     data object Searching : LiveState
     data class Found(val count: Int, val newest: java.time.Instant?, val occupancy: Int? = null) : LiveState
     data object NotFound : LiveState
-    data class Failed(val message: String) : LiveState
+    data class Failed(val message: String, val refused: Boolean = false) : LiveState
 }
 
 /**
@@ -393,7 +392,7 @@ fun RouteMap(
                         fixes.forEachIndexed { j, fix -> fix?.let { applyFix(wanted[j].index, it, lastFull) } }
                     }
                 }
-                result.onFailure { e -> if (tracks.isEmpty()) liveState = LiveState.Failed(e.friendlyMessage()) }
+                result.onFailure { e -> if (tracks.isEmpty()) liveState = LiveState.Failed(e.friendlyMessage(), refused = e is com.vknxworks.lijnctrl.data.api.ApiException && e.code == 401) }
                 result.onSuccess {
                     val seen = tracks.values.filter { it.hasFix }
                     val occupancy = if (seen.size == 1) tracks.entries.firstOrNull { it.value.hasFix }?.let { occupancyByRide[it.key] } else null
@@ -660,7 +659,8 @@ fun RouteMap(
                     .padding(top = 8.dp, start = 16.dp, end = 16.dp)
                     .then(
                         when {
-                            gtfsKey.isNullOrBlank() -> Modifier.clickable { nav.navigate(com.vknxworks.lijnctrl.ui.nav.GtfsKeyRoute) }
+                            // The page where another key can be saved.
+                            gtfsKey.isNullOrBlank() || (state is LiveState.Failed && state.refused) -> Modifier.clickable { nav.navigate(com.vknxworks.lijnctrl.ui.nav.GtfsKeyRoute) }
                             else -> Modifier
                         },
                     ),

@@ -194,7 +194,7 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = refreshing,
-            onRefresh = { scope.launch { refreshing = true; loadDepartures(); refreshing = false } },
+            onRefresh = { scope.launch { refreshing = true; c.tryKeysAgain(); loadDepartures(); refreshing = false } },
             modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {

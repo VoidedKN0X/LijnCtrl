@@ -1,5 +1,7 @@
 package com.vknxworks.lijnctrl.data.saved
 
+import java.io.IOException
+import com.vknxworks.lijnctrl.data.settings.SafePrefs
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import com.vknxworks.lijnctrl.data.plan.PlanHistoryRepository
@@ -7,13 +9,9 @@ import com.vknxworks.lijnctrl.str
 import com.vknxworks.lijnctrl.R
 import android.widget.Toast
 import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.vknxworks.lijnctrl.data.api.DeLijnApi
-import com.vknxworks.lijnctrl.data.appDataStore
 import com.vknxworks.lijnctrl.data.crypto.DataKeyStore
 import com.vknxworks.lijnctrl.data.favourites.SavedLine
 import com.vknxworks.lijnctrl.data.favourites.SavedStop
@@ -52,11 +50,11 @@ data class SavedData(
 typealias SavedStore = SealedStore<SavedData>
 
 /** The saved data's store: `filesDir/saved.json`, encrypted with the data key in [keys]. */
-fun savedStore(context: Context, scope: CoroutineScope, keys: DataKeyStore): SavedStore = SealedStore(
+fun savedStore(context: Context, scope: CoroutineScope, keys: DataKeyStore, settings: SafePrefs): SavedStore = SealedStore(
     dir = context.filesDir,
     name = "saved.json",
     keys = keys,
-    old = SettingsStoreHome(context.appDataStore),
+    old = SettingsStoreHome(settings),
     empty = SavedData(),
     encode = { DeLijnApi.JSON.encodeToString(SavedData.serializer(), it).toByteArray(Charsets.UTF_8) },
     decode = { DeLijnApi.JSON.decodeFromString(SavedData.serializer(), String(it, Charsets.UTF_8)) },
@@ -81,7 +79,7 @@ internal fun SavedData.with(older: SavedData): SavedData = SavedData(
  * The saved data as it was kept before it was encrypted: seven values in the settings store (DataStore), next to the
  * settings. Read once, moved into the encrypted file and removed here (the settings themselves stay).
  */
-private class SettingsStoreHome(private val store: DataStore<Preferences>) : OldHome<SavedData> {
+private class SettingsStoreHome(private val store: SafePrefs) : OldHome<SavedData> {
     private val stops = stringPreferencesKey("saved_stops")
     private val lines = stringPreferencesKey("saved_lines")
     private val filters = stringPreferencesKey("line_filters")
@@ -98,7 +96,9 @@ private class SettingsStoreHome(private val store: DataStore<Preferences>) : Old
     private val reminderList = ListSerializer(LeaveReminder.serializer())
 
     override suspend fun read(): OldHome.Found<SavedData> {
-        val p = store.data.first()
+        val p = store.dataOrCautious.first()
+        // Not known is not "nothing there": asked again later.
+        if (p === store.cautious) throw IOException("the settings can't be read")
         var complete = true
         fun <T> dec(raw: String?, serializer: KSerializer<T>): T? {
             if (raw == null) return null

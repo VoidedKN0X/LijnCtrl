@@ -14,6 +14,7 @@ import androidx.work.WorkerParameters
 import com.vknxworks.lijnctrl.R
 import com.vknxworks.lijnctrl.container
 import com.vknxworks.lijnctrl.data.api.LineKey
+import com.vknxworks.lijnctrl.data.api.SignIns
 import com.vknxworks.lijnctrl.data.api.localized
 import com.vknxworks.lijnctrl.str
 import java.util.concurrent.TimeUnit
@@ -103,6 +104,9 @@ object DisruptionAlerts {
                 }
             }
         }
+
+        // Turning the alerts on looks once too; you are in the app then, and its pages say it.
+        if (!quiet) c.refusedNotice.tell(SignIns.API) { Notifications.keyRefused(context) }
 
         val seen = c.saved.data.value.seen
         val next = nextSeen(seen, found.keys, failed, anySucceeded || (stops.isEmpty() && lines.isEmpty())) ?: return

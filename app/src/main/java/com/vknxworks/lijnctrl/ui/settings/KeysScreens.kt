@@ -221,13 +221,14 @@ fun ExportKeysScreen() {
 private suspend fun writeKeysFile(context: Context, uri: Uri, text: String?): Boolean = withContext(Dispatchers.IO) {
     val resolver = context.contentResolver
     val bytes = text?.toByteArray(Charsets.UTF_8)
+    var begun = false
     val ok = bytes != null && runCatching {
-        resolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("no file")
+        resolver.openOutputStream(uri, "wt")?.use { begun = true; it.write(bytes) } ?: error("no file")
         resolver.openInputStream(uri)?.use { it.readNBytes(KeysFile.MAX_BYTES) }.contentEquals(bytes)
     }.getOrDefault(false)
     if (!ok) {
-        // With nothing to write (the app was ended while you chose a place) only an empty file goes, never one that has something in it.
-        val mine = bytes != null || runCatching { resolver.openInputStream(uri)?.use { it.read() } == -1 }.getOrDefault(false)
+        // With nothing written (the app was ended while you chose a place, or the file can't be opened) only an empty file goes, never one that has something in it.
+        val mine = begun || runCatching { resolver.openInputStream(uri)?.use { it.read() } == -1 }.getOrDefault(false)
         if (mine) runCatching { DocumentsContract.deleteDocument(resolver, uri) }
     }
     ok

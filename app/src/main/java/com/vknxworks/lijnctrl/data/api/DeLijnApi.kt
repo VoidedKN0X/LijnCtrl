@@ -36,10 +36,17 @@ data class LineKey(val entity: String, val line: String) {
  * - identifiers come as numbers or strings (the lenient JSON reader turns both into String);
  * - error bodies are {"code","boodschap"} from the backend or {"statusCode","message"} from the gateway.
  */
-class DeLijnApi(private val http: OkHttpClient, private val apiKey: () -> String?) {
+class DeLijnApi(
+    private val http: OkHttpClient,
+    /** Whether De Lijn refused the saved key: then it isn't sent again by itself. */
+    private val signIn: () -> SignIns.SignIn? = { null },
+    private val apiKey: () -> String?,
+) {
 
     private suspend inline fun <reified T> get(base: String, path: String, query: Map<String, Any?> = emptyMap(), key: String? = null): T {
-        val body = getRaw(base, path, query, key)
+        val saved = signIn().takeIf { key == null && base == CORE }
+        val body = if (saved == null) getRaw(base, path, query, key)
+        else saved.send({ ApiException(401, errorMessage(401, "")) }, { it is ApiException && it.code == 401 }) { getRaw(base, path, query, null) }
         return JSON.decodeFromString(body)
     }
 

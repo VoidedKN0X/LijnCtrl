@@ -1,15 +1,19 @@
 package com.vknxworks.lijnctrl.data.settings
 
+import java.io.File
+import java.io.IOException
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vknxworks.lijnctrl.R
 import com.vknxworks.lijnctrl.data.appDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -105,15 +109,25 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val hideRecents = booleanPreferencesKey("hide_recents")
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
+    /** The settings file. While it can't be read, the disruption alerts stay as they are. */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/lijnctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+    }
+
+    /** The settings; the cautious ones ([safe]) until the saved ones have been read. */
+    val settings: StateFlow<AppSettings> = safe.dataOrCautious
         .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
 
     /**
-     * The saved settings, read from disk if need be. For work that runs without the app on screen (a fresh
-     * process): [settings] starts as the defaults until the file has been read, so its value can't be trusted there.
+     * The saved settings, read from disk if need be, or the cautious ones when they can't be. For work that runs without
+     * the app on screen (a fresh process), where [settings] may not have been read yet.
      */
-    suspend fun current(): AppSettings = context.appDataStore.data.first().toSettings()
+    suspend fun current(): AppSettings = safe.dataOrCautious.first().toSettings()
+
+    /** The user's own settings, or null while they can't be read. */
+    suspend fun saved(): AppSettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()
 
     private fun Preferences.toSettings() = AppSettings(
         theme = enumOr(this[K.theme], ThemeChoice.SYSTEM),
@@ -130,23 +144,35 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         hideRecents = this[K.hideRecents] ?: false,
     )
 
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
-            val s = transform(p.toSettings())
-            p[K.theme] = s.theme.name
-            p[K.dynamic] = s.dynamicColor
-            p[K.timeStyle] = s.timeStyle.name
-            // Only a language the user picked is stored, so an unpicked one keeps following the phone.
-            if (s.messageLanguageChosen) p[K.language] = s.messageLanguage.name else p.remove(K.language)
-            p[K.radius] = s.nearbyRadius.name
-            p[K.useTransitous] = s.useTransitous
-            p.remove(K.oldTransitous)
-            p.remove(K.oldAddressSearch)
-            p[K.planHistory] = s.planHistory
-            p[K.disruptionAlerts] = s.disruptionAlerts
-            p[K.lockTimeout] = s.lockTimeout.name
-            p[K.hideScreenshots] = s.hideScreenshots
-            p[K.hideRecents] = s.hideRecents
+    private val _notSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A change that couldn't be saved although the settings can be read: the app says so ([com.vknxworks.lijnctrl.ui.components.NotSavedNotice]). */
+    val notSaved: SharedFlow<Unit> = _notSaved
+
+    /** Saves a change. False when that isn't possible: then nothing changed. */
+    suspend fun update(quiet: Boolean = false, transform: (AppSettings) -> AppSettings): Boolean {
+        try {
+            safe.edit { p ->
+                val s = transform(p.toSettings())
+                p[K.theme] = s.theme.name
+                p[K.dynamic] = s.dynamicColor
+                p[K.timeStyle] = s.timeStyle.name
+                // Only a language the user picked is stored, so an unpicked one keeps following the phone.
+                if (s.messageLanguageChosen) p[K.language] = s.messageLanguage.name else p.remove(K.language)
+                p[K.radius] = s.nearbyRadius.name
+                p[K.useTransitous] = s.useTransitous
+                p.remove(K.oldTransitous)
+                p.remove(K.oldAddressSearch)
+                p[K.planHistory] = s.planHistory
+                p[K.disruptionAlerts] = s.disruptionAlerts
+                p[K.lockTimeout] = s.lockTimeout.name
+                p[K.hideScreenshots] = s.hideScreenshots
+                p[K.hideRecents] = s.hideRecents
+            }
+            return true
+        } catch (e: IOException) {
+            if (!quiet && !safe.unreadable.value) _notSaved.tryEmit(Unit)
+            return false
         }
     }
 

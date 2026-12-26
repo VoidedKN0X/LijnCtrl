@@ -53,7 +53,7 @@ fun ExportGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = runCatching {
-                val text = SettingsFile.export(c.saved.data.value, c.settings.settings.value, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
+                val text = SettingsFile.export(c.saved.data.value, c.settings.saved() ?: error("settings"), BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no file")
                 }
@@ -87,6 +87,11 @@ fun ExportGroup() {
             stringResource(R.string.export_save_sub),
             icon = Icons.Outlined.FileDownload,
             onClick = {
+                // A file with the standard settings in it would look like yours.
+                if (c.settings.safe.unreadable.value) {
+                    toast(R.string.settings_unreadable)
+                    return@GroupRow
+                }
                 AppLock.expectReturn()
                 save.launch("lijnctrl-saved-${LocalDate.now()}.json")
             },
@@ -148,7 +153,7 @@ fun ExportGroup() {
                 }
                 val ok = runCatching {
                     c.saved.update { SettingsFile.applyTo(it, e) }
-                    c.settings.update { SettingsFile.applyTo(it, e.settings) }
+                    if (!c.settings.update(quiet = true) { SettingsFile.applyTo(it, e.settings) }) error("not saved")
                     // Recent routes off in the file: the ones on this phone go, as when you turn it off in Settings.
                     if (e.settings.planHistory == false) c.planHistory.clear()
                 }.isSuccess

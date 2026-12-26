@@ -1,5 +1,6 @@
 package com.vknxworks.lijnctrl.alerts
 
+import com.vknxworks.lijnctrl.data.api.SignIns
 import com.vknxworks.lijnctrl.alerts.Notifications.privateOnLockScreen
 import android.app.Notification
 import android.app.NotificationManager
@@ -135,9 +136,11 @@ class TripGuideService : Service() {
 
     private suspend fun guide(legs: List<GuideLeg>, key: String, gtfsKey: String?) {
         val c = applicationContext.container
-        val api = DeLijnApi(c.http) { key }
+        val api = DeLijnApi(c.http, { c.signIns.of(SignIns.API) }) { key }
+        // You asked for this guide: it asks De Lijn once, also with a key that was refused before.
+        c.tryKeysAgain()
         val departures = DepartureRepository(api)
-        val live = gtfsKey?.let { k -> LiveVehicles(c.http) { k } }
+        val live = gtfsKey?.let { k -> LiveVehicles(c.http, { c.signIns.of(SignIns.GTFS) }) { k } }
         val destination = legs.last().toName
         val rides = legs.withIndex().filter { !it.value.walk }
         // Live times found so far, per ride: when it leaves your stop and when it gets to the stop you get off at.

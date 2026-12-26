@@ -1,5 +1,8 @@
 package com.vknxworks.lijnctrl
 
+import com.vknxworks.lijnctrl.alerts.Notifications
+import com.vknxworks.lijnctrl.alerts.RefusedNotice
+import com.vknxworks.lijnctrl.data.api.SignIns
 import android.content.Context
 import com.vknxworks.lijnctrl.data.api.DeLijnApi
 import com.vknxworks.lijnctrl.data.auth.ApiKeyStore
@@ -78,20 +81,44 @@ class AppContainer(val context: Context) {
     )
 
     /** Saved stops and lines, line filters, recent routes, Home and Work: one encrypted file, read in the background. */
-    val saved: com.vknxworks.lijnctrl.data.saved.SavedStore = com.vknxworks.lijnctrl.data.saved.savedStore(context, appScope, dataKeys)
+    val saved: com.vknxworks.lijnctrl.data.saved.SavedStore = com.vknxworks.lijnctrl.data.saved.savedStore(context, appScope, dataKeys, settings.safe)
 
     /** The app lock's PIN, fingerprint key and the key that seals the API key while locked. */
     val vault = LockVault(context, "lijnctrl")
 
-    val apiKey = ApiKeyStore(context, vault, appScope)
+    private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+
+    val refusedNotice = RefusedNotice(
+        refused = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        told = { refusals.getStringSet(RefusedNotice.KEY, null).orEmpty() },
+        keep = { refusals.edit().putStringSet(RefusedNotice.KEY, it).apply() },
+        cancel = { Notifications.keyWorks(context) },
+    )
+
+    /** Which of the two saved keys De Lijn refused: those aren't sent again by themselves. */
+    val signIns = SignIns(
+        load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        save = {
+            refusals.edit().putStringSet(SignIns.KEY, it).apply()
+            refusedNotice.changed(it)
+        },
+    )
+
+    /** Retry was tapped or a page pulled down: a refused key may be sent once more. */
+    fun tryKeysAgain() {
+        signIns.tryAgain(SignIns.API)
+        signIns.tryAgain(SignIns.GTFS)
+    }
+
+    val apiKey = ApiKeyStore(context, vault, appScope) { signIns.savedAnew(SignIns.API) }
 
     // The HTTP clients and everything built on them are made the first time they're used (and warmed up in the
     // background at start, see below), not on the main thread while the app is starting.
-    val api: DeLijnApi by lazy { DeLijnApi(http) { apiKey.current() } }
+    val api: DeLijnApi by lazy { DeLijnApi(http, { signIns.of(SignIns.API) }) { apiKey.current() } }
 
     /** The optional GTFS Realtime key (a separate De Lijn subscription), for live vehicle positions. Stored like [apiKey]. */
-    val gtfsKey = ApiKeyStore(context, vault, appScope, "gtfs_key")
-    val live: com.vknxworks.lijnctrl.data.live.LiveVehicles by lazy { com.vknxworks.lijnctrl.data.live.LiveVehicles(http) { gtfsKey.current() } }
+    val gtfsKey = ApiKeyStore(context, vault, appScope, "gtfs_key") { signIns.savedAnew(SignIns.GTFS) }
+    val live: com.vknxworks.lijnctrl.data.live.LiveVehicles by lazy { com.vknxworks.lijnctrl.data.live.LiveVehicles(http, { signIns.of(SignIns.GTFS) }) { gtfsKey.current() } }
     val lines: LineRepository by lazy { LineRepository(context, api, dataKeys) }
     /** Day timetables of saved stops, kept encrypted in the cache folder for a few hours (see [com.vknxworks.lijnctrl.data.departures.TimetableCache]). */
     private val timetableCache: com.vknxworks.lijnctrl.data.departures.TimetableCache by lazy {
@@ -136,11 +163,19 @@ class AppContainer(val context: Context) {
         gtfsKey.seal()
     }
 
-    /** Turns the app lock off (after the PIN was confirmed): the API key goes back to Keystore-only encryption. */
-    suspend fun disableLock() {
-        apiKey.unseal()
-        gtfsKey.unseal()
-        vault.disable()
+    /**
+     * Turns the app lock off (after the PIN was confirmed): the API keys go back to Keystore-only encryption. Throws, still
+     * on, when one of them can't be saved that way: it would be lost with the lock.
+     */
+    suspend fun disableLock() = withContext(Dispatchers.Default) {
+        vault.turnOff({
+            // Each on its own: what can't be saved now either is sealed at the next unlock.
+            runCatching { apiKey.seal() }
+            runCatching { gtfsKey.seal() }
+        }) {
+            apiKey.unseal()
+            gtfsKey.unseal()
+        }
     }
 
     /**

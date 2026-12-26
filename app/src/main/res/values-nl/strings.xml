@@ -173,7 +173,7 @@
     <string name="lock_erase_continue">Doorgaan</string>
     <string name="lock_erase_sure_title">Definitief wissen?</string>
     <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. LijnCtrl sluit en begint alsof het net geïnstalleerd is.</string>
-    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van LijnCtrl in de instellingen van Android.</string>
+    <string name="lock_erase_failed">De vergrendeling staat nog aan: niet alles is gewist. Probeer opnieuw.</string>
     <string name="lock_reset_prompt_title">App-vergrendeling van LijnCtrl resetten</string>
     <string name="lock_reset_prompt_subtitle">Bevestig met de schermvergrendeling van je telefoon dat jij het bent</string>
     <string name="lock_reset_prompt_failed">De schermvergrendeling kon niet getoond worden</string>
@@ -187,7 +187,9 @@
     <string name="lock_repeat_pin">Geef dezelfde pincode nog eens in</string>
     <string name="lock_pin_too_easy">Te makkelijk te raden. Kies een minder voor de hand liggende pincode.</string>
     <string name="lock_pin_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
+    <string name="lock_saving">Opslaan…</string>
     <string name="lock_save_failed">De pincode kon niet bewaard worden. Probeer opnieuw.</string>
+    <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
@@ -545,5 +547,17 @@
     <string name="lock_reset_keep">Vergrendeling opnieuw instellen, haltes houden</string>
     <string name="lock_reset_keep_body">Je bewaarde haltes, lijnen, routes en instellingen blijven. Wat verloren gaat: je API-sleutel van De Lijn (plak ze opnieuw) en ontgrendelen met je vingerafdruk (zet het weer aan bij Instellingen). Daarna kies je een nieuwe pincode. Je bevestigt eerst met de schermvergrendeling van je telefoon.</string>
     <string name="not_saved">Niet bewaard: de beveiligde opslag van de telefoon geeft de sleutel niet. Er is niets veranderd; probeer het zo meteen opnieuw.</string>
+    <string name="key_refused_notify_title">Storingsmeldingen zijn gestopt</string>
+    <string name="key_refused_notify_body">De Lijn weigerde de bewaarde API-sleutel. Open LijnCtrl om een andere in te vullen.</string>
     <string name="unreadable_notify_body">Vertrekherinneringen en storingsmeldingen werken daardoor nu niet. De beveiligde opslag van de telefoon geeft de sleutel niet. Er is niets verwijderd. Tik om LijnCtrl te openen.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="setting_not_saved">Niet opgeslagen: de opslag is misschien vol.</string>
 </resources>

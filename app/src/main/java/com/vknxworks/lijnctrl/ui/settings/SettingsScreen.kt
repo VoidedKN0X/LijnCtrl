@@ -1,8 +1,8 @@
 package com.vknxworks.lijnctrl.ui.settings
 
+import com.vknxworks.lijnctrl.alerts.DisruptionAlerts
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import com.vknxworks.lijnctrl.ui.theme.PulseAccent
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,7 +50,6 @@ import com.vknxworks.lijnctrl.ui.components.GroupSwitch
 import com.vknxworks.lijnctrl.ui.components.ScreenTopBar
 import com.vknxworks.lijnctrl.ui.lock.AppLock
 import com.vknxworks.lijnctrl.ui.lock.PinRequest
-import com.vknxworks.lijnctrl.ui.lock.findActivity
 import kotlinx.coroutines.launch
 
 @Composable
@@ -60,7 +59,16 @@ fun SettingsScreen() {
     val scope = rememberCoroutineScope()
     val s by c.settings.settings.collectAsStateWithLifecycle()
     val nav = com.vknxworks.lijnctrl.ui.nav.LocalNavigator.current
-    fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(t) } }
+    fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(transform = t) } }
+
+    /** Only when that is saved: the switch and the checks say the same. */
+    fun alertsOn() {
+        scope.launch {
+            if (!c.settings.update { it.copy(disruptionAlerts = true) }) return@launch
+            DisruptionAlerts.enable(context)
+            runCatching { DisruptionAlerts.check(context, quiet = true) }
+        }
+    }
 
     Scaffold(
         modifier = Modifier.pulseBackground(),
@@ -107,9 +115,10 @@ fun SettingsScreen() {
                     s.planHistory,
                     icon = Icons.Outlined.History,
                 ) { v ->
-                    update { it.copy(planHistory = v) }
-                    // Turning it off also forgets what was kept.
-                    if (!v) scope.launch { c.planHistory.clear() }
+                    scope.launch {
+                        // Turning it off also forgets what was kept.
+                        if (c.settings.update { it.copy(planHistory = v) } && !v) c.planHistory.clear()
+                    }
                 }
                 if (s.useTransitous) {
                     GroupRow(
@@ -135,9 +144,7 @@ fun SettingsScreen() {
                 androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
             ) { granted ->
                 if (granted) {
-                    update { it.copy(disruptionAlerts = true) }
-                    com.vknxworks.lijnctrl.alerts.DisruptionAlerts.enable(context)
-                    scope.launch { runCatching { com.vknxworks.lijnctrl.alerts.DisruptionAlerts.check(context, quiet = true) } }
+                    alertsOn()
                 }
             }
             Group(stringResource(R.string.alerts), footer = stringResource(R.string.alerts_footer)) {
@@ -149,16 +156,13 @@ fun SettingsScreen() {
                 ) { v ->
                     if (v) {
                         if (com.vknxworks.lijnctrl.alerts.Notifications.allowed(context)) {
-                            update { it.copy(disruptionAlerts = true) }
-                            com.vknxworks.lijnctrl.alerts.DisruptionAlerts.enable(context)
-                            scope.launch { runCatching { com.vknxworks.lijnctrl.alerts.DisruptionAlerts.check(context, quiet = true) } }
+                            alertsOn()
                         } else {
                             AppLock.expectReturn()
                             notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                         }
                     } else {
-                        update { it.copy(disruptionAlerts = false) }
-                        com.vknxworks.lijnctrl.alerts.DisruptionAlerts.disable(context)
+                        scope.launch { if (c.settings.update { it.copy(disruptionAlerts = false) }) DisruptionAlerts.disable(context) }
                     }
                 }
             }
@@ -226,26 +230,7 @@ private fun PrivacyGroup(s: AppSettings, update: ((AppSettings) -> AppSettings) 
                 c.vault.biometricEnabled,
                 icon = Icons.Outlined.Fingerprint,
             ) { on ->
-                if (!on) {
-                    c.vault.disableBiometric()
-                } else if (bioAvailable) {
-                    val activity = context.findActivity()
-                    val cipher = c.vault.biometricEnrolCipher()
-                    if (activity == null || cipher == null) {
-                        Toast.makeText(context, context.getString(R.string.lock_fingerprint_setup_failed), Toast.LENGTH_SHORT).show()
-                    } else {
-                        AppLock.biometricPrompt(
-                            activity,
-                            context.getString(R.string.lock_fingerprint_enable_title),
-                            context.getString(R.string.lock_fingerprint_enable_subtitle),
-                            cipher,
-                        ) { unlocked ->
-                            if (!c.vault.finishBiometricEnrol(unlocked)) {
-                                Toast.makeText(context, context.getString(R.string.lock_fingerprint_setup_failed), Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                }
+                if (!on) c.vault.disableBiometric() else if (bioAvailable) AppLock.request = PinRequest.FINGERPRINT
             }
             GroupChoice(
                 stringResource(R.string.lock_again),

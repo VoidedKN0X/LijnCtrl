@@ -4,6 +4,20 @@ What changed in each LijnCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.32.1 (2026-12-26)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Settings that can't be read are no longer taken for the standard ones.** LijnCtrl says so, keeps the file, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, and a settings file isn't exported.
+- **An API key can't be lost when you turn the app lock off.** When the key couldn't be saved without the lock, for example on a full phone, the lock went off all the same and nothing could open the key any more. Now the lock stays on. Found by reading the code, not seen on a phone.
+- **An API key that De Lijn refused isn't sent again by itself.** The pages, reminders and background checks kept sending it. Now LijnCtrl stops and says why. "Retry", pulling a page down and opening the app each ask once more, and another key ends it. A bus alert or trip guide you set asks once by itself too. When the background check for disruptions finds it, one notification says that those alerts have stopped. Tapping the live positions on a map then opens the page where you can change that key.
+- An API key that can't be saved or removed says so.
+- **An export of your API keys that can't start leaves the file you picked alone.** When you picked an earlier file and LijnCtrl couldn't open it to write, it deleted that file. Found by reading the code.
+- **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into LijnCtrl.
+- A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
+- **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+
 ## v0.32.0 (2026-12-24)
 
 Checked on a test phone (Galaxy S9, Android 16) with a test build, made-up keys and no connection to De Lijn: exporting with and without the app lock, a wrong PIN and the wait after five of them, cancelling at the PIN and in the file picker, LijnCtrl ended by Android while the picker was open, a wrong password, files that were cut off, made by a newer version or something else, a file with only the GTFS Realtime key, importing on the first page and in Settings, turning the phone while typing, light and dark, Dutch, French and German with large text. A file made on the phone opened in LijnCtrl for Linux and the other way round. After the update from 0.31.2 the keys, a saved stop, a reminder and the PIN were still there. Not tried: a real fingerprint (a stand-in was used), saving to a cloud folder, storage that fails while a file is being written, and a real key with De Lijn.

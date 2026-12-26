@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -181,7 +180,7 @@ fun StopsScreen() {
         }
         PullToRefreshBox(
             isRefreshing = refreshing,
-            onRefresh = { scope.launch { refreshing = true; load(); refreshing = false } },
+            onRefresh = { scope.launch { refreshing = true; c.tryKeysAgain(); load(); refreshing = false } },
             modifier = Modifier.fillMaxSize(),
         ) {
             val list = androidx.compose.foundation.lazy.rememberLazyListState()
