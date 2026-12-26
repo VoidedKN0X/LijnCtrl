@@ -156,6 +156,10 @@ Android also lists a "dynamic receiver" permission (`DYNAMIC_RECEIVER_NOT_EXPORT
 
 LijnCtrl isn't made or endorsed by De Lijn. Departures, stops and disruptions come from [De Lijn's open data](https://data.delijn.be/).
 
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/LijnCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
 ## Build from source
 
 You need [Android Studio](https://developer.android.com/studio), or JDK 17 and the Android SDK.
@@ -179,8 +183,6 @@ Every library and Gradle plugin download is checked against the SHA-256 checksum
 ## Support the project
 
 LijnCtrl is free and open source. If it's useful to you, tap **Support LijnCtrl** under **About** on the You page (tap the profile picture) to sponsor development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). Found a problem or have an idea? Tap **Report a bug** in the same section, or [open an issue](https://github.com/VoidedKN0X/LijnCtrl/issues). Starring the repo helps too.
-
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
 
 ## The Ctrl series
 
