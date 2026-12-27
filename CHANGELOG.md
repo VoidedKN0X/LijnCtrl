@@ -6,14 +6,14 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.32.1 (2026-12-27)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up De Lijn and made-up keys. On a Samsung Galaxy S9, a build like the released one, updated from 0.32.0 with the app lock on: the PIN, the key and a saved stop were kept, also after a restart. A wrong PIN, the PIN page on its side in German and Dutch with large text, Cancel and Back while the lock is saved, and both files saved; a file that couldn't be written left nothing behind, and an older file with stops and settings stayed as it was. On an Android emulator: a refused key was asked for once, also over a new start, a turned phone and four background checks, with one notification that went away when the key worked again; a bus alert that was set still went off; a sign-in page in between didn't count as refused. A key that couldn't be saved or removed, a lock that couldn't be turned off, damaged settings, and the pages in English, Dutch, French and German with large text. Exporting the keys over an older file that couldn't be written deleted it with 0.32.0, and no longer does. Not tried: a real key with De Lijn, a real fingerprint (a stand-in was used), and a phone whose storage is really full.
 
 ### Fixed
 - **Settings that can't be read are no longer taken for the standard ones.** LijnCtrl says so, keeps the file, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, and a settings file isn't exported.
 - **An API key can't be lost when you turn the app lock off.** When the key couldn't be saved without the lock, for example on a full phone, the lock went off all the same and nothing could open the key any more. Now the lock stays on. Found by reading the code, not seen on a phone.
 - **An API key that De Lijn refused isn't sent again by itself.** The pages, reminders and background checks kept sending it. Now LijnCtrl stops and says why, also above departures that only come from the timetable. "Retry", pulling a page down and opening the app each ask once more, and another key ends it. A bus alert or trip guide you set asks once by itself too. When the background check for disruptions finds it, one notification says that those alerts have stopped. Tapping the live positions on a map then opens the page where you can change that key.
 - An API key that can't be saved or removed says so.
-- **An export of your API keys that can't start leaves the file you picked alone.** When you picked an earlier file and LijnCtrl couldn't open it to write, it deleted that file. Found by reading the code.
+- **An export of your API keys that can't start leaves the file you picked alone.** When you picked an earlier file and LijnCtrl couldn't open it to write, it deleted that file.
 - A file with your stops and settings that can't be written no longer leaves an empty file behind.
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into LijnCtrl.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
