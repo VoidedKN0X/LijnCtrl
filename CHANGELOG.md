@@ -17,6 +17,7 @@ Not checked on a phone yet.
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into LijnCtrl.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+- A long name of a setting isn't cut off after two lines any more with large text.
 
 ## v0.32.0 (2026-12-24)
 
