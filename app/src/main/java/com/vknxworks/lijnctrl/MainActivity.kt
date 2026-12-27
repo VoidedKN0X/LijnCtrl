@@ -30,6 +30,12 @@ import kotlinx.coroutines.launch
 private const val BAR_DARK = 0xFF08080A.toInt()
 private const val BAR_LIGHT = 0xFFF5F5F1.toInt()
 
+/**
+ * Whether this process has shown the app before. Opened from the recent apps after Android ended it, the app comes back
+ * with its saved state: that is opening it too, turning the phone isn't.
+ */
+private var openedBefore = false
+
 class MainActivity : ComponentActivity() {
     /** The activity is finishing: nothing new (lock screen, dialogs) is drawn on its window any more. */
     private var closing by androidx.compose.runtime.mutableStateOf(false)
@@ -58,7 +64,8 @@ class MainActivity : ComponentActivity() {
         }
         val c = container
         // The app was opened: a key that De Lijn refused may be sent once more.
-        if (savedInstanceState == null) c.signIns.newStart()
+        if (savedInstanceState == null || !openedBefore) c.signIns.newStart()
+        openedBefore = true
         // The launcher shortcuts are handed to Android in the background, not while the first screen is being set up.
         c.appScope.launch { com.vknxworks.lijnctrl.ui.plan.Shortcuts.publish(applicationContext) }
         setContent {
