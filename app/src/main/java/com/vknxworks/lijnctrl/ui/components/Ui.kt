@@ -259,7 +259,7 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
     }
 }
 
-/** A row showing the current value; tapping opens a sheet to pick another. */
+/** A row with the current value under the name; tapping opens a sheet to pick another. */
 @Composable
 fun <T> GroupChoice(
     title: String,
@@ -271,12 +271,7 @@ fun <T> GroupChoice(
 ) {
     var open by remember { mutableStateOf(false) }
     val current = options.firstOrNull { it.first == selected }?.second ?: fallbackLabel
-    GroupRow(title, icon = icon, onClick = { open = true }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(current, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    GroupRow(title, current, icon, showChevron = true, onClick = { open = true })
     if (open) {
         ChoiceSheet(title, options, selected, onDismiss = { open = false }) { onPick(it); open = false }
     }
