@@ -135,7 +135,7 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
             checking = false
             error = when {
                 coreErr == null && searchErr == null -> null
-                coreErr is ApiException && searchErr is ApiException && coreErr.code == 401 && searchErr.code == 401 ->
+                coreErr is ApiException && searchErr is ApiException && coreErr.keyRefused && searchErr.keyRefused ->
                     str(R.string.key_refused_by_both)
                 coreErr != null && searchErr == null -> str(R.string.key_missing_core, coreErr.friendlyMessage())
                 coreErr == null && searchErr != null -> str(R.string.key_missing_search, searchErr.friendlyMessage())

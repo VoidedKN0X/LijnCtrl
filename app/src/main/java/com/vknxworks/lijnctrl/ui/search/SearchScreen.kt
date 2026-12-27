@@ -58,6 +58,8 @@ import com.vknxworks.lijnctrl.data.towns.TownRepository
 import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Place
+import com.vknxworks.lijnctrl.data.api.ApiException
+import com.vknxworks.lijnctrl.str
 import com.vknxworks.lijnctrl.data.api.ApiStop
 import com.vknxworks.lijnctrl.data.api.DeLijnApi
 import com.vknxworks.lijnctrl.data.api.LineKey
@@ -108,12 +110,18 @@ fun SearchScreen() {
     var loading by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
     val settings by c.settings.settings.collectAsStateWithLifecycle()
+    // What was searched when De Lijn refused the key: coming back to this tab doesn't send it again, typing does.
+    var refusedQuery by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(query, settings.useTransitous) {
         val q = query.trim()
         if (q.isEmpty() || (q.length < 2 && !q.all(Char::isDigit))) {
             results = null
             loading = false
+            return@LaunchedEffect
+        }
+        if (q == refusedQuery && c.apiKeyRefused()) {
+            results = Results(stopsError = str(R.string.api_key_refused))
             return@LaunchedEffect
         }
         // Waits until you stop typing for a moment, so every keystroke isn't a request.
@@ -134,6 +142,7 @@ fun SearchScreen() {
                 else Result.success(emptyList())
             }
             val st = stops.await()
+            refusedQuery = q.takeIf { (st.exceptionOrNull() as? ApiException)?.keyRefused == true }
             Results(
                 numberMatch = number.await(),
                 towns = towns.await(),

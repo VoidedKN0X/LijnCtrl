@@ -14,8 +14,19 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
 
-/** A De Lijn API error, with a message that can be shown as is. */
-class ApiException(val code: Int, message: String) : IOException(message)
+/** A De Lijn API error, with a message that can be shown as is. [keyRefused]: De Lijn itself said no to the key. */
+class ApiException(val code: Int, message: String, val keyRefused: Boolean = false) : IOException(message)
+
+/**
+ * Whether this answer is De Lijn's own no to the key: its gateway names itself in [authenticate] (WWW-Authenticate) or
+ * answers {"statusCode","message"}. A 401 with a web page comes from something in between and says nothing about the key.
+ */
+internal fun refusesKey(code: Int, body: String, authenticate: String?): Boolean {
+    if (code != 401) return false
+    if (authenticate.orEmpty().contains("AzureApiManagementKey", ignoreCase = true)) return true
+    val answer = runCatching { DeLijnApi.JSON.parseToJsonElement(body).jsonObject }.getOrNull() ?: return false
+    return "statusCode" in answer || "code" in answer || "boodschap" in answer
+}
 
 /** One stop, as used everywhere in the app: entity number + stop number. */
 data class StopKey(val entity: String, val number: String) {
@@ -46,7 +57,7 @@ class DeLijnApi(
     private suspend inline fun <reified T> get(base: String, path: String, query: Map<String, Any?> = emptyMap(), key: String? = null): T {
         val saved = signIn().takeIf { key == null && base == CORE }
         val body = if (saved == null) getRaw(base, path, query, key)
-        else saved.send({ ApiException(401, errorMessage(401, "")) }, { it is ApiException && it.code == 401 }) { getRaw(base, path, query, null) }
+        else saved.send({ ApiException(401, str(R.string.api_key_refused), keyRefused = true) }, { it is ApiException && it.keyRefused }) { getRaw(base, path, query, null) }
         return JSON.decodeFromString(body)
     }
 
@@ -63,6 +74,7 @@ class DeLijnApi(
             .build()
         http.newCall(request).execute().use { response ->
             val text = response.body?.textAtMost().orEmpty()
+            if (refusesKey(response.code, text, response.header("WWW-Authenticate"))) throw ApiException(401, str(R.string.api_key_refused), keyRefused = true)
             if (!response.isSuccessful) throw ApiException(response.code, errorMessage(response.code, text))
             text
         }
@@ -74,7 +86,6 @@ class DeLijnApi(
             (obj["boodschap"] ?: obj["message"])?.jsonPrimitive?.contentOrNull
         }.getOrNull()
         return when (code) {
-            401 -> str(R.string.api_key_refused)
             403 -> str(R.string.api_key_not_allowed)
             404 -> str(R.string.not_found_at_de_lijn)
             429 -> str(R.string.too_many_requests)

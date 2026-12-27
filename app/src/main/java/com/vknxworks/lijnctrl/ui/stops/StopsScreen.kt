@@ -90,6 +90,8 @@ fun StopsScreen() {
     var departures by remember { mutableStateOf<Map<StopKey, List<Departure>>>(emptyMap()) }
     var errors by remember { mutableStateOf<Map<StopKey, String>>(emptyMap()) }
     var updated by remember { mutableStateOf<Instant?>(null) }
+    // With a timetable in the cache the page looks fine without the key: the reason why nothing is live any more stands above it.
+    var keyRefused by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     var affecting by remember { mutableStateOf<Map<String, List<com.vknxworks.lijnctrl.data.api.Disruption>>>(emptyMap()) }
 
@@ -139,6 +141,7 @@ fun StopsScreen() {
         val shown = departures
         departures = result.mapValues { (k, list) -> shown[k]?.takeIf { it == list } ?: list }
         errors = failed
+        keyRefused = c.apiKeyRefused() && failed.isEmpty()
         updated = Instant.now()
         // Disruptions on the departures shown: the stop's own list, plus the line directions of what's shown
         // (cached for 10 minutes, so this doesn't add calls on every 30-second refresh).
@@ -191,6 +194,7 @@ fun StopsScreen() {
                 contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
+                if (keyRefused) item(key = "refused") { KeyRefusedLine() }
                 items(saved, key = { it.key.toString() }) { stop ->
                     StopCard(
                         stop = stop,
@@ -209,6 +213,15 @@ fun StopsScreen() {
         }
     }
 }
+
+/** De Lijn refused the key: said above departures that only come from the timetable. */
+@Composable
+internal fun KeyRefusedLine(modifier: Modifier = Modifier) = Text(
+    stringResource(R.string.api_key_refused),
+    modifier.fillMaxWidth(),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.error,
+)
 
 @Composable
 private fun StopCard(

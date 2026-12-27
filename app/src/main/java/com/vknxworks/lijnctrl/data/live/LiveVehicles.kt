@@ -4,6 +4,7 @@ import com.vknxworks.lijnctrl.data.api.SignIns
 import com.vknxworks.lijnctrl.R
 import com.vknxworks.lijnctrl.data.api.ApiException
 import com.vknxworks.lijnctrl.data.api.DeLijnApi
+import com.vknxworks.lijnctrl.data.api.refusesKey
 import com.vknxworks.lijnctrl.data.api.bytesAtMost
 import com.vknxworks.lijnctrl.str
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,7 @@ class LiveVehicles(
     /** With the saved key. */
     private suspend fun ask(k: String, query: Map<String, String> = emptyMap()): RtFeed {
         val saved = signIn() ?: return download(k, query)
-        return saved.send({ ApiException(401, str(R.string.gtfs_key_refused)) }, { it is ApiException && it.code == 401 }) { download(k, query) }
+        return saved.send({ ApiException(401, str(R.string.gtfs_key_refused), keyRefused = true) }, { it is ApiException && it.keyRefused }) { download(k, query) }
     }
 
     private suspend fun download(k: String, query: Map<String, String> = emptyMap()): RtFeed = withContext(Dispatchers.IO) {
@@ -70,7 +71,8 @@ class LiveVehicles(
         http.newCall(req).execute().use { r ->
             val body = r.body?.bytesAtMost(com.vknxworks.lijnctrl.data.api.MAX_FEED_BYTES) ?: ByteArray(0)
             when {
-                r.code == 401 || r.code == 403 -> throw ApiException(r.code, str(R.string.gtfs_key_refused))
+                r.code == 401 && refusesKey(r.code, body.decodeToString(), r.header("WWW-Authenticate")) -> throw ApiException(401, str(R.string.gtfs_key_refused), keyRefused = true)
+                r.code == 403 -> throw ApiException(r.code, str(R.string.gtfs_key_refused))
                 r.code == 429 -> throw ApiException(429, str(R.string.gtfs_busy))
                 !r.isSuccessful -> throw ApiException(r.code, str(R.string.gtfs_error_x, r.code))
             }

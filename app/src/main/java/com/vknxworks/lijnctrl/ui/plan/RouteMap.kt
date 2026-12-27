@@ -392,7 +392,7 @@ fun RouteMap(
                         fixes.forEachIndexed { j, fix -> fix?.let { applyFix(wanted[j].index, it, lastFull) } }
                     }
                 }
-                result.onFailure { e -> if (tracks.isEmpty()) liveState = LiveState.Failed(e.friendlyMessage(), refused = e is com.vknxworks.lijnctrl.data.api.ApiException && e.code == 401) }
+                result.onFailure { e -> if (tracks.isEmpty()) liveState = LiveState.Failed(e.friendlyMessage(), refused = e is com.vknxworks.lijnctrl.data.api.ApiException && e.keyRefused) }
                 result.onSuccess {
                     val seen = tracks.values.filter { it.hasFix }
                     val occupancy = if (seen.size == 1) tracks.entries.firstOrNull { it.value.hasFix }?.let { occupancyByRide[it.key] } else null

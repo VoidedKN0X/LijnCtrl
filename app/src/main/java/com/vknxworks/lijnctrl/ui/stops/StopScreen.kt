@@ -98,6 +98,7 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
     var departures by remember { mutableStateOf<List<Departure>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var updated by remember { mutableStateOf<Instant?>(null) }
+    var keyRefused by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     // Disruptions that affect each departure (by matchKey): the stop's own, and those on its line directions.
     var affecting by remember { mutableStateOf<Map<String, List<com.vknxworks.lijnctrl.data.api.Disruption>>>(emptyMap()) }
@@ -114,6 +115,7 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
                 }.getOrDefault(affecting)
             }
             .onFailure { error = it.friendlyMessage() }
+        keyRefused = c.apiKeyRefused() && error == null
     }
 
     // Details that don't change from minute to minute: once per visit.
@@ -234,6 +236,7 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
                         com.vknxworks.lijnctrl.ui.components.LiveAlertCard(a, settings.messageLanguage, Modifier.padding(horizontal = Gutter, vertical = 6.dp))
                     }
                 }
+                if (keyRefused) item(key = "refused") { KeyRefusedLine(Modifier.padding(horizontal = Gutter, vertical = 6.dp)) }
                 item { Spacer(Modifier.height(8.dp)) }
                 val list = departures?.let { all -> if (filter.isEmpty()) all else all.filter { it.line?.toString() in filter } }
                 if (filter.isNotEmpty()) {

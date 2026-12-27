@@ -110,6 +110,9 @@ class AppContainer(val context: Context) {
         signIns.tryAgain(SignIns.GTFS)
     }
 
+    /** De Lijn refused the saved key and nothing asks again by itself. Pages that still have a timetable to show say so too. */
+    fun apiKeyRefused() = signIns.of(SignIns.API).isRefused
+
     val apiKey = ApiKeyStore(context, vault, appScope) { signIns.savedAnew(SignIns.API) }
 
     // The HTTP clients and everything built on them are made the first time they're used (and warmed up in the
