@@ -14,6 +14,7 @@ Not checked on a phone yet.
 - **An API key that De Lijn refused isn't sent again by itself.** The pages, reminders and background checks kept sending it. Now LijnCtrl stops and says why. "Retry", pulling a page down and opening the app each ask once more, and another key ends it. A bus alert or trip guide you set asks once by itself too. When the background check for disruptions finds it, one notification says that those alerts have stopped. Tapping the live positions on a map then opens the page where you can change that key.
 - An API key that can't be saved or removed says so.
 - **An export of your API keys that can't start leaves the file you picked alone.** When you picked an earlier file and LijnCtrl couldn't open it to write, it deleted that file. Found by reading the code.
+- A file with your stops and settings that can't be written no longer leaves an empty file behind.
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into LijnCtrl.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.

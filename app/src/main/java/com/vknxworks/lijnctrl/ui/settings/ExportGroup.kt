@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.vknxworks.lijnctrl.BuildConfig
 import com.vknxworks.lijnctrl.R
 import com.vknxworks.lijnctrl.container
+import com.vknxworks.lijnctrl.data.ChosenFile
 import com.vknxworks.lijnctrl.data.backup.ExportFormatException
 import com.vknxworks.lijnctrl.data.backup.SettingsExport
 import com.vknxworks.lijnctrl.data.backup.SettingsFile
@@ -55,9 +56,10 @@ fun ExportGroup() {
             val ok = runCatching {
                 val text = SettingsFile.export(c.saved.data.value, c.settings.saved() ?: error("settings"), BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no file")
+                    ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }
             }.isSuccess
+            if (!ok) withContext(Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             toast(if (ok) R.string.export_saved else R.string.export_failed)
         }
     }
