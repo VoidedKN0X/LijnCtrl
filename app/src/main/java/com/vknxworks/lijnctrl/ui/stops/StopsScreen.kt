@@ -181,6 +181,8 @@ fun StopsScreen() {
             )
             return@Column
         }
+        // Not in the list: a row that comes in above what you see stays out of sight.
+        if (keyRefused) KeyRefusedLine(Modifier.padding(horizontal = Gutter, vertical = 8.dp))
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = { scope.launch { refreshing = true; c.tryKeysAgain(); load(); refreshing = false } },
@@ -194,7 +196,6 @@ fun StopsScreen() {
                 contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
-                if (keyRefused) item(key = "refused") { KeyRefusedLine() }
                 items(saved, key = { it.key.toString() }) { stop ->
                     StopCard(
                         stop = stop,
