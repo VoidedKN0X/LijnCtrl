@@ -43,6 +43,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Export and import** your saved stops and lines, line filters, Home and Work and settings to a file (never your API keys, PIN or app lock and privacy switches); an import shows what it replaces and asks first
 - **API keys on more than one device:** export them to a file of their own, always encrypted with a password you choose, and import it on another phone or in [LijnCtrl for Linux](https://github.com/VoidedKN0X/LijnCtrl-Linux), also from the first page of a new install
 - **Rename** saved stops ("Home", "Work") and put them in your own order
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 - **English, Dutch, French and German**, following your phone's language (no language setting in the app; disruption messages have their own setting, which follows the phone until you change it)
 - **Minutes to go or clock times**, always in Belgian time
 - **App lock** with its own PIN and optional fingerprint unlock; your API key stays encrypted with the PIN while the app is locked
@@ -186,7 +187,7 @@ LijnCtrl is free and open source. If it's useful to you, tap **Support LijnCtrl*
 
 ## The Ctrl series
 
-Native apps for self-hosted services and everyday tools, all with the same dark Ctrl / Pulse design. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
+Native apps for self-hosted services and everyday tools, all with the same Ctrl Tonal design, dark or light with your phone. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
 
 | App | What it's for | Android | Linux |
 | --- | --- | --- | --- |
