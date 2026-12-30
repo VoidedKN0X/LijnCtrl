@@ -33,7 +33,7 @@
     <string name="de_lijn_error_x">De Lijn hat mit Fehler %1$d geantwortet</string>
     <string name="can_t_reach_de_lijn">De Lijn ist nicht erreichbar. Prüfe deine Verbindung.</string>
     <string name="de_lijn_took_too_long">De Lijn hat zu lange zum Antworten gebraucht</string>
-    <string name="blocked_request_to_x">Anfrage an %1$s blockiert: LijnCtrl spricht nur mit De Lijn</string>
+    <string name="blocked_request_to_x">Anfrage an %1$s blockiert: LijnCtrl verbindet sich nicht dorthin</string>
     <string name="answer_too_large">Der Server hat eine unerwartet große Antwort gesendet, daher hat LijnCtrl sie nicht gelesen</string>
     <string name="network_error">Netzwerkfehler</string>
     <string name="something_went_wrong">Etwas ist schiefgelaufen</string>
