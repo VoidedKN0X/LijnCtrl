@@ -21,6 +21,8 @@ import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -52,6 +54,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.container
 import com.vknxworks.lijnctrl.data.api.ApiDisruption
 import com.vknxworks.lijnctrl.data.api.ApiStop
@@ -105,7 +108,7 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
 
     // Live departures topped up with the timetable, so quiet stops and lines without live data still show.
     suspend fun loadDepartures() {
-        runCatching { c.departures.upcoming(key, max = 30) }
+        com.vknxworks.lijnctrl.ui.components.catchingLoad { c.departures.upcoming(key, max = 30) }
             .onSuccess {
                 departures = it
                 error = null
@@ -328,15 +331,15 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
     }
     if (editFilter) {
         var picked by remember { mutableStateOf(filter.ifEmpty { servedLines.map { it.toString() }.toSet() }) }
-        androidx.compose.material3.AlertDialog(
+        com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
             onDismissRequest = { editFilter = false },
-            modifier = com.vknxworks.lijnctrl.ui.theme.CtrlDialogModifier,
             title = { Text(stringResource(R.string.filter_lines)) },
             text = {
                 Column {
                     Text(stringResource(R.string.filter_lines_body), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp))
-                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                        items(servedLines.sortedWith(compareBy<LineKey>({ lines[it.toString()]?.publicNumber?.length ?: 9 }, { lines[it.toString()]?.publicNumber ?: it.line })), key = { it.toString() }) { k ->
+                    // (with large text or on its side the whole question scrolls)
+                    Column(if (com.vknxworks.lijnctrl.ui.components.lowQuestion()) Modifier else Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                        servedLines.sortedWith(compareBy<LineKey>({ lines[it.toString()]?.publicNumber?.length ?: 9 }, { lines[it.toString()]?.publicNumber ?: it.line })).forEach { k ->
                             val id = k.toString()
                             Row(
                                 Modifier.fillMaxWidth().clickable { picked = if (id in picked) picked - id else picked + id }.padding(vertical = 4.dp),
@@ -349,7 +352,7 @@ fun StopScreen(entity: String, number: String, initialName: String?) {
                                     lines[id]?.description.orEmpty(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    maxLines = textLines(2), overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }

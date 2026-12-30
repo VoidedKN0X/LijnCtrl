@@ -50,7 +50,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -660,9 +659,8 @@ private fun PinLockScreen() {
     }
     if (forgetting) {
         GuardedScreen()
-        AlertDialog(
+        com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
             onDismissRequest = { forgetting = false },
-            modifier = com.vknxworks.lijnctrl.ui.theme.CtrlDialogModifier,
             title = { Text(stringResource(if (sure) R.string.lock_erase_sure_title else R.string.lock_forgot_title)) },
             text = { Text(stringResource(if (sure) R.string.lock_erase_sure_body else R.string.lock_forgot_body), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {

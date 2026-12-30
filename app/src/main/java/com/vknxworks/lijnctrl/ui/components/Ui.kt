@@ -63,6 +63,10 @@ import com.vknxworks.lijnctrl.ui.theme.Gutter
 import androidx.compose.ui.res.stringResource
 import com.vknxworks.lijnctrl.R
 
+/** How many lines a name or detail may take: [normal], and with large text two more, so that it can still be read whole. */
+@Composable
+internal fun textLines(normal: Int): Int = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) normal + 2 else normal
+
 // ---------- Top bars ----------
 
 /** Top bar for pushed screens: a square back button and the title in the system font. No colour fill. */
@@ -91,7 +95,7 @@ fun ScreenTopBar(
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -122,7 +126,7 @@ fun TabTitle(
             }
         }
         Spacer(Modifier.height(2.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -212,7 +216,7 @@ fun GroupRow(
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
-    subtitleMaxLines: Int = 3,
+    subtitleMaxLines: Int = 10,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     // Inside a [Group], rows are separated by hairlines.
@@ -231,7 +235,7 @@ fun GroupRow(
                 Spacer(Modifier.width(14.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 6, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         subtitle,
@@ -290,6 +294,7 @@ fun <T> ChoiceSheet(
         containerColor = CtrlColors.Surface,
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
     ) {
+        SheetBars()
         CtrlLabel(title, Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
         LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(options, key = { it.second }) { (value, label) ->
@@ -386,13 +391,24 @@ fun MetaRow(parts: List<String>, modifier: Modifier = Modifier, color: Color = M
 
 // ---------- Dialogs ----------
 
+/** A sheet is a window of its own, and Material sets the colour of its status bar letters only once: they follow a change between light and dark here. */
+@Composable
+private fun SheetBars() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val dark = com.vknxworks.lijnctrl.ui.theme.LocalCtrlColors.current.isDark
+    androidx.compose.runtime.SideEffect {
+        (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { w ->
+            androidx.core.view.WindowCompat.getInsetsController(w, view).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+        }
+    }
+}
+
 @Composable
 fun ConfirmDialog(title: String, body: String, confirm: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     // A destructive confirmation: other apps' floating windows are hidden while it shows.
     com.vknxworks.lijnctrl.ui.lock.GuardedScreen()
-    androidx.compose.material3.AlertDialog(
+    com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = CtrlDialogModifier,
         title = { Text(title) },
         text = { Text(body) },
         confirmButton = { androidx.compose.material3.TextButton(onClick = onConfirm) { Text(confirm, color = MaterialTheme.colorScheme.error) } },

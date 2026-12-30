@@ -73,7 +73,7 @@ fun TimetableScreen(entity: String, number: String, name: String?) {
     LaunchedEffect(day, attempt) {
         list = null
         error = null
-        runCatching { c.departures.timetable(key, day) }
+        com.vknxworks.lijnctrl.ui.components.catchingLoad { c.departures.timetable(key, day) }
             .onSuccess { list = it.sortedBy { d -> d.scheduled } }
             .onFailure { error = it.friendlyMessage() }
     }

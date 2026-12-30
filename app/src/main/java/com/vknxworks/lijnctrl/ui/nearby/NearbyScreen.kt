@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.data.api.departuresByStop
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
@@ -93,7 +94,7 @@ fun NearbyScreen() {
         here = GeoPoint(loc.latitude, loc.longitude)
         // De Lijn caps the list at 50 stops; the distance is your choice in Settings (1 km by default).
         val radius = c.settings.settings.value.nearbyRadius.metres
-        val found = runCatching { c.api.stopsNearby(loc.latitude, loc.longitude, max = 50, radius = radius) }
+        val found = com.vknxworks.lijnctrl.ui.components.catchingLoad { c.api.stopsNearby(loc.latitude, loc.longitude, max = 50, radius = radius) }
         state = found.getOrNull()?.let { r ->
             // Only De Lijn's own stops: others (train stations and the like) can't show De Lijn departures.
             NearbyState.Found(r.stops.filter { it.type == null || it.type.equals("DELIJN", true) }.sortedBy { it.distance ?: Int.MAX_VALUE })
@@ -146,6 +147,7 @@ fun NearbyScreen() {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             // Never further out than the sheet is tall (landscape, split screen): the message scrolls there.
             val sheetHeight = maxHeight * SHEET_FRACTION
+            val shallow = maxHeight < 360.dp && maxWidth > maxHeight
             val peek = (wanted + clearance).coerceAtMost(sheetHeight) - clearance
             androidx.compose.material3.BottomSheetScaffold(
                 scaffoldState = sheet,
@@ -172,7 +174,8 @@ fun NearbyScreen() {
                                 }
                             }
                         } else {
-                            com.vknxworks.lijnctrl.ui.components.CtrlLabel(
+                            // (a phone on its side: the page's title says the same, and the list needs the room)
+                            if (!shallow) com.vknxworks.lijnctrl.ui.components.CtrlLabel(
                                 stringResource(R.string.stops_near_you),
                                 Modifier.padding(horizontal = Gutter, vertical = 6.dp),
                             )
@@ -183,7 +186,7 @@ fun NearbyScreen() {
             ) { inner ->
                 // The map's own buttons and credit sit just above the sheet.
                 androidx.compose.runtime.CompositionLocalProvider(LocalBottomClearance provides peek + clearance) {
-                    StopMap(start = MapMemory.center, modifier = Modifier.padding(top = inner.calculateTopPadding()), focus = here)
+                    StopMap(start = MapMemory.center, modifier = Modifier.padding(top = inner.calculateTopPadding()), focus = here, hint = !showsMessage)
                 }
             }
         }
@@ -318,7 +321,7 @@ private fun DeparturesBoard(stops: List<ApiNearbyStop>) {
     LaunchedEffect(keys) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             while (true) {
-                val live = runCatching { c.api.realtime(keys, max = 5) }
+                val live = com.vknxworks.lijnctrl.ui.components.catchingLoad { c.api.realtime(keys, max = 5) }
                     .map { list -> list.flatMap { it.departuresByStop().entries }.associate { it.key to it.value } }
                 val merged = kotlinx.coroutines.coroutineScope {
                     keys.map { k ->
@@ -378,7 +381,7 @@ private fun DeparturesBoard(stops: List<ApiNearbyStop>) {
                             style = com.vknxworks.lijnctrl.ui.theme.CtrlType.DataSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 16.dp + 54.dp, bottom = 6.dp),
-                            maxLines = 1,
+                            maxLines = textLines(1),
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
                     }

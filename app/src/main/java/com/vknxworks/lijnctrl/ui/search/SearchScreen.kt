@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import androidx.compose.material.icons.outlined.Directions
 import com.vknxworks.lijnctrl.data.plan.PlanPoint
 import com.vknxworks.lijnctrl.container
@@ -135,10 +136,10 @@ fun SearchScreen() {
                     runCatching { c.lines.remember(found) }
                 }
             }
-            val stops = async { runCatching { searchStopsAnyOrder(c.api, q) } }
+            val stops = async { com.vknxworks.lijnctrl.ui.components.catchingLoad { searchStopsAnyOrder(c.api, q) } }
             // Addresses and places only when you've switched it on: the text then goes to Transitous.
             val places = async {
-                if (settings.useTransitous && q.length >= 3 && q.any(Char::isLetter)) runCatching { c.transitous.geocode(q, max = 6) }
+                if (settings.useTransitous && q.length >= 3 && q.any(Char::isLetter)) com.vknxworks.lijnctrl.ui.components.catchingLoad { c.transitous.geocode(q, max = 6) }
                 else Result.success(emptyList())
             }
             val st = stops.await()
@@ -301,12 +302,12 @@ private fun PlaceRow(p: PlaceResult, onClick: () -> Unit) {
         Icon(placeIcon(p.kind), null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(p.detail, if (p.kind == PlaceKind.STOP) null else stringResource(R.string.stops_nearby_short)).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -411,11 +412,11 @@ private fun LineResultRow(dirs: List<ApiSearchLineDirection>, onClick: () -> Uni
             Text(
                 if (ends.isNotEmpty()) ends.joinToString("  ·  ") { context.getString(R.string.to_x, it) } else first.description.orEmpty(),
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
             )
             first.description?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -437,12 +438,12 @@ fun StopResultRow(entity: String, number: String, name: String, municipality: St
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(distance, municipality, stringResource(R.string.stop_number_x, number)).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
         }

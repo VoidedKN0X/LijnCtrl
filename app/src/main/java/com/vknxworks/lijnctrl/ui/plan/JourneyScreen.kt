@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.data.plan.Journey
 import com.vknxworks.lijnctrl.data.plan.JourneyLeg
 import com.vknxworks.lijnctrl.data.plan.TransitousPlanner
@@ -154,7 +155,7 @@ private fun RideLeg(
                     Text(
                         leg.headsign?.let { stringResource(R.string.to_x, it) } ?: leg.toName,
                         style = MaterialTheme.typography.titleSmall,
-                        maxLines = 2,
+                        maxLines = textLines(2),
                         overflow = TextOverflow.Ellipsis,
                         textDecoration = if (leg.cancelled) TextDecoration.LineThrough else null,
                     )
@@ -197,14 +198,15 @@ private fun StopLine(time: String, scheduled: String?, text: String, extra: Stri
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.width(56.dp)) {
+        // (as wide as the text is large: "06:02" stays on one line)
+        Column(Modifier.width(56.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f))) {
             Text(time, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             if (scheduled != null) {
                 Text(scheduled, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textDecoration = TextDecoration.LineThrough)
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             if (extra != null) Text(extra, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onClick != null) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

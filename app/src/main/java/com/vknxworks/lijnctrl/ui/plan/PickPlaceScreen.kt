@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.container
 import com.vknxworks.lijnctrl.data.places.PlaceResult
 import com.vknxworks.lijnctrl.data.api.ApiStop
@@ -103,7 +104,7 @@ fun PickPlaceScreen(forFrom: Boolean, saveAs: String? = null, thenPlan: Boolean 
     /** Saved stops don't keep their position, so it's looked up when you pick one. */
     fun chooseStop(key: StopKey, name: String, town: String?) {
         scope.launch {
-            runCatching { c.api.stop(key) }
+            com.vknxworks.lijnctrl.ui.components.catchingLoad { c.api.stop(key) }
                 .onSuccess { s ->
                     val coord = s.coordinate
                     if (coord == null || coord.latitude == 0.0) Toast.makeText(context, str(R.string.no_position_for_stop), Toast.LENGTH_SHORT).show()
@@ -217,9 +218,9 @@ private fun PickRow(icon: ImageVector, title: String, detail: String?, onClick: 
         Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             if (!detail.isNullOrBlank()) {
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
         }
     }

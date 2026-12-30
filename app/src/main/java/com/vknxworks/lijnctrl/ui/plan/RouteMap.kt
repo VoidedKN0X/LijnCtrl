@@ -10,6 +10,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,6 +66,7 @@ import com.vknxworks.lijnctrl.container
 import com.vknxworks.lijnctrl.ui.components.friendlyMessage
 import kotlinx.coroutines.delay
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.data.lines.LineInfo
 import com.vknxworks.lijnctrl.data.location.Locator
 import com.vknxworks.lijnctrl.data.plan.Journey
@@ -383,7 +387,7 @@ fun RouteMap(
                 val fast = c.live.canFollowFast && followed.isNotEmpty() &&
                     sinceFull < com.vknxworks.lijnctrl.data.live.LiveVehicles.RELOCATE_MS &&
                     (followed.size == wanted.size || sinceFull < com.vknxworks.lijnctrl.data.live.LiveVehicles.REFRESH_MS)
-                val result = runCatching {
+                val result = com.vknxworks.lijnctrl.ui.components.catchingLoad {
                     if (fast) {
                         followed.forEach { (ride, track) -> c.live.follow(track.vehicleId!!)?.let { applyFix(ride, it, System.currentTimeMillis()) } }
                     } else {
@@ -606,7 +610,11 @@ fun RouteMap(
         }
     }
 
-    Box(modifier) {
+    // With large text the line about the live position stands above the map: over it, it would cover the route.
+    val above = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+    androidx.compose.ui.layout.Layout(
+        {
+        Box {
         // Clipped: osmdroid draws its tiles past its own edges, which would paint over the top bar and the navigation rail.
         AndroidView(factory = { map }, modifier = Modifier.fillMaxSize().clipToBounds())
         if (interactive) {
@@ -630,6 +638,19 @@ fun RouteMap(
                     stringResource(R.string.follow_my_location),
                 )
             }
+        }
+        // OpenStreetMap's licence asks for this credit on the map.
+        Text(
+            stringResource(R.string.osm_credit),
+            style = com.vknxworks.lijnctrl.ui.theme.CtrlType.DataSmall,
+            color = cs.onSurfaceVariant,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                // (two lines on a narrow map with large text, beside the button and not under it)
+                .padding(start = 6.dp, top = 6.dp, end = if (interactive) 72.dp else 6.dp, bottom = 6.dp)
+                .background(cs.background.copy(alpha = 0.8f), RoundedCornerShape(6.dp))
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
         }
         // Whether the bus or tram was found live, or how to turn live positions on.
         if (wantsLive) {
@@ -655,8 +676,7 @@ fun RouteMap(
                 color = cs.surface.copy(alpha = 0.94f),
                 border = com.vknxworks.lijnctrl.ui.theme.ControlBorder,
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 8.dp, start = 16.dp, end = 16.dp)
+                    .padding(top = 8.dp, start = 16.dp, end = 16.dp, bottom = if (above) 8.dp else 0.dp)
                     .then(
                         when {
                             // The page where another key can be saved.
@@ -673,21 +693,21 @@ fun RouteMap(
                         tint = if (liveState is LiveState.Found) cs.primary else cs.onSurfaceVariant,
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
-                    Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(text, style = MaterialTheme.typography.labelLarge, maxLines = textLines(3), overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }
-        // OpenStreetMap's licence asks for this credit on the map.
-        Text(
-            stringResource(R.string.osm_credit),
-            style = com.vknxworks.lijnctrl.ui.theme.CtrlType.DataSmall,
-            color = cs.onSurfaceVariant,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(6.dp)
-                .background(cs.background.copy(alpha = 0.8f), RoundedCornerShape(6.dp))
-                .padding(horizontal = 6.dp, vertical = 2.dp),
-        )
+        },
+        modifier,
+    ) { parts, c ->
+        val line = parts.getOrNull(1)?.measure(c.copy(minWidth = 0, minHeight = 0))
+        val top = if (above) line?.height ?: 0 else 0
+        val h = (c.maxHeight - top).coerceAtLeast(0)
+        val view = parts[0].measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, h))
+        layout(c.maxWidth, c.maxHeight) {
+            view.place(0, top)
+            line?.place((c.maxWidth - line.width) / 2, 0)
+        }
     }
 }
 
@@ -700,7 +720,7 @@ fun RouteMapPreview(journey: Journey, onOpen: () -> Unit) {
         val now = java.time.Instant.now()
         journey.legs.any { !it.isWalk && it.fromStop != null && it.end.isAfter(now) && it.start.isBefore(now.plusSeconds(90 * 60)) }
     }
-    Box(Modifier.fillMaxWidth().height(if (soon) 300.dp else 200.dp).clip(com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card).background(cs.surface).border(1.dp, com.vknxworks.lijnctrl.ui.theme.CtrlColors.Outline, com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card)) {
+    Box(Modifier.fillMaxWidth().height((if (soon) 300.dp else 200.dp) * (if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) 1.4f else 1f)).clip(com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card).background(cs.surface).border(1.dp, com.vknxworks.lijnctrl.ui.theme.CtrlColors.Outline, com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Card)) {
         // Still (no panning), but with your bus or tram live, zoomed to it and your stop once it's found.
         RouteMap(journey, Modifier.fillMaxSize(), interactive = false, live = true, focusOnBus = true)
         // On top of the map, so a tap opens the full map instead of reaching the (still) map.
@@ -738,27 +758,38 @@ fun RouteMapScreen(index: Int) {
             MessageView(Icons.Outlined.Directions, stringResource(R.string.route_gone), stringResource(R.string.route_gone_body), Modifier.padding(padding))
             return@Scaffold
         }
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            RouteMap(journey, Modifier.weight(1f).fillMaxWidth(), focusOnBus = true)
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 8.dp, bottom = 12.dp)) {
-                if (results.size > 1) {
-                    val rowState = rememberLazyListState(initialFirstVisibleItemIndex = selected)
-                    LazyRow(
-                        state = rowState,
-                        contentPadding = PaddingValues(horizontal = Gutter),
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                    ) {
-                        itemsIndexed(results) { i, j ->
-                            com.vknxworks.lijnctrl.ui.components.CtrlChip(
-                                selected = i == selected,
-                                onClick = { selected = i },
-                                label = { Text("${clockTime(j.start)} → ${clockTime(j.end)}") },
-                            )
-                        }
+        val route: @Composable () -> Unit = {
+            if (results.size > 1) {
+                val rowState = rememberLazyListState(initialFirstVisibleItemIndex = selected)
+                LazyRow(
+                    state = rowState,
+                    contentPadding = PaddingValues(horizontal = Gutter),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                ) {
+                    itemsIndexed(results) { i, j ->
+                        com.vknxworks.lijnctrl.ui.components.CtrlChip(
+                            selected = i == selected,
+                            onClick = { selected = i },
+                            label = { Text("${clockTime(j.start)} → ${clockTime(j.end)}") },
+                        )
                     }
                 }
-                Box(Modifier.padding(horizontal = Gutter, vertical = 8.dp)) {
-                    JourneyCard(journey) { nav.navigate(JourneyRoute(selected)) }
+            }
+            Box(Modifier.padding(horizontal = Gutter, vertical = 8.dp)) {
+                JourneyCard(journey) { nav.navigate(JourneyRoute(selected)) }
+            }
+        }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
+            // A phone on its side: the map beside the route. Above it, only a strip of the map was left, and none at all with large text.
+            if (maxHeight < 420.dp && maxWidth > maxHeight) {
+                Row(Modifier.fillMaxSize()) {
+                    RouteMap(journey, Modifier.weight(1f).fillMaxHeight(), focusOnBus = true)
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 8.dp, bottom = 12.dp)) { route() }
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    RouteMap(journey, Modifier.weight(1f).fillMaxWidth(), focusOnBus = true)
+                    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 8.dp, bottom = 12.dp)) { route() }
                 }
             }
         }

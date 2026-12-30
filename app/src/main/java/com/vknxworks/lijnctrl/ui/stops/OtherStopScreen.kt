@@ -64,7 +64,7 @@ fun OtherStopScreen(stopId: String, name: String) {
     var updated by remember { mutableStateOf<Instant?>(null) }
 
     suspend fun load() {
-        runCatching { c.transitous.stopTimes(stopId) }
+        com.vknxworks.lijnctrl.ui.components.catchingLoad { c.transitous.stopTimes(stopId) }
             .onSuccess { (n, l) ->
                 n?.let { title = it }
                 list = l

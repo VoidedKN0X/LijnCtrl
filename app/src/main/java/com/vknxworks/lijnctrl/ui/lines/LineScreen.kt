@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.container
 import com.vknxworks.lijnctrl.data.api.ApiDisruption
 import com.vknxworks.lijnctrl.data.api.ApiLineDirection
@@ -109,7 +110,7 @@ fun LineScreen(entity: String, line: String, initialDirection: String?) {
 
     LaunchedEffect(key, attempt) {
         error = null
-        runCatching { c.api.lineDirections(key) }
+        com.vknxworks.lijnctrl.ui.components.catchingLoad { c.api.lineDirections(key) }
             .onSuccess { list ->
                 directions = list
                 if (selected == null || list.none { it.direction == selected }) selected = list.firstOrNull()?.direction
@@ -123,7 +124,7 @@ fun LineScreen(entity: String, line: String, initialDirection: String?) {
         stops = null
         live = null
         disruptions = emptyList()
-        runCatching { c.api.lineStops(key, direction) }
+        com.vknxworks.lijnctrl.ui.components.catchingLoad { c.api.lineStops(key, direction) }
             .onSuccess { stops = it }
             .onFailure { error = it.friendlyMessage() }
         disruptions = runCatching { c.api.lineDisruptions(key, direction) }.getOrDefault(emptyList())
@@ -266,7 +267,7 @@ fun LineScreen(entity: String, line: String, initialDirection: String?) {
                         LineBadge(info, line, large = true, minWidth = 56.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(info?.description.orEmpty(), style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Text(info?.description.orEmpty(), style = MaterialTheme.typography.bodyMedium, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
                             Text(
                                 listOfNotNull(
                                     stringResource(if (info?.isTram == true) R.string.tram else R.string.bus),
@@ -345,8 +346,8 @@ private fun RouteStopRow(stop: ApiStop, first: Boolean, last: Boolean, arriving:
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-            Text(stop.name ?: stop.number, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            stop.municipality?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Text(stop.name ?: stop.number, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
+            stop.municipality?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis) }
         }
         if (arriving != null) {
             val minutes = Math.floorDiv(arriving.toEpochMilli() - now.toEpochMilli(), 60_000L)

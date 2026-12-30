@@ -93,7 +93,7 @@ internal fun configureOsm(context: Context) {
  * enough; tap one to open it. Map tiles come from tile.openstreetmap.org; stops still come from De Lijn.
  */
 @Composable
-fun StopMap(start: GeoPoint?, modifier: Modifier = Modifier, focus: GeoPoint? = null) {
+fun StopMap(start: GeoPoint?, modifier: Modifier = Modifier, focus: GeoPoint? = null, hint: Boolean = true) {
     val context = LocalContext.current
     val c = context.container
     val nav = LocalNavigator.current
@@ -207,7 +207,7 @@ fun StopMap(start: GeoPoint?, modifier: Modifier = Modifier, focus: GeoPoint? = 
             val box = map.boundingBox
             val radius = (box.diagonalLengthInMeters / 2).toInt().coerceIn(300, 2000)
             loading = true
-            runCatching { c.api.stopsNearby(center.latitude, center.longitude, max = 50, radius = radius) }
+            com.vknxworks.lijnctrl.ui.components.catchingLoad { c.api.stopsNearby(center.latitude, center.longitude, max = 50, radius = radius) }
                 .onSuccess { r ->
                     error = null
                     r.stops.filter { it.type == null || it.type.equals("DELIJN", true) }.forEach { stops[it.id] = it }
@@ -227,7 +227,8 @@ fun StopMap(start: GeoPoint?, modifier: Modifier = Modifier, focus: GeoPoint? = 
 
         Column(Modifier.align(Alignment.TopCenter).padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val message = when {
-                zoomedOut -> stringResource(R.string.zoom_in_for_stops)
+                // (not while a message covers most of the map: it would lie under the credit and the button)
+                zoomedOut -> if (!hint) null else stringResource(R.string.zoom_in_for_stops)
                 error != null -> error
                 else -> null
             }

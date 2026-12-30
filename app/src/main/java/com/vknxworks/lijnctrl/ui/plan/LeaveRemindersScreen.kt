@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -195,9 +194,8 @@ fun LeaveRemindersScreen() {
     pickTimeFor?.let { toWork ->
         val r = data.reminders.forDirection(toWork)
         val state = rememberTimePickerState(initialHour = r.time.hour, initialMinute = r.time.minute, is24Hour = true)
-        AlertDialog(
+        com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
             onDismissRequest = { pickTimeFor = null },
-            modifier = com.vknxworks.lijnctrl.ui.theme.CtrlDialogModifier,
             confirmButton = {
                 TextButton(onClick = {
                     change(toWork) { it.copy(minuteOfDay = state.hour * 60 + state.minute) }
@@ -205,7 +203,7 @@ fun LeaveRemindersScreen() {
                 }) { Text(stringResource(R.string.lock_ok)) }
             },
             dismissButton = { TextButton(onClick = { pickTimeFor = null }) { Text(stringResource(R.string.cancel)) } },
-            text = { TimePicker(state) },
+            text = { if (com.vknxworks.lijnctrl.ui.components.lowQuestion()) androidx.compose.material3.TimeInput(state) else TimePicker(state) },
         )
     }
 }

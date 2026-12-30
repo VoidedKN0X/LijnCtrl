@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +46,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.container
 import com.vknxworks.lijnctrl.data.api.Departure
 import com.vknxworks.lijnctrl.data.api.StopKey
@@ -104,13 +104,13 @@ fun StopsScreen() {
         coroutineScope {
             stops.chunked(10).map { group ->
                 async {
-                    val batch = runCatching { c.api.realtime(group, max = PER_STOP + 2) }.getOrNull()
+                    val batch = com.vknxworks.lijnctrl.ui.components.catchingLoad { c.api.realtime(group, max = PER_STOP + 2) }.getOrNull()
                     if (batch != null) {
                         val byNumber = batch.flatMap { it.departuresByStop().entries }.associate { it.key to it.value }
                         group.map { k -> k to Result.success(byNumber[k.number].orEmpty()) }
                     } else {
                         group.map { k ->
-                            k to runCatching { c.api.realtime(k, max = PER_STOP + 2).departuresByStop().let { m -> m[k.number] ?: m.values.flatten() } }
+                            k to com.vknxworks.lijnctrl.ui.components.catchingLoad { c.api.realtime(k, max = PER_STOP + 2).departuresByStop().let { m -> m[k.number] ?: m.values.flatten() } }
                         }
                     }
                 }
@@ -259,7 +259,7 @@ private fun StopCard(
                 Text(
                     stop.title,
                     style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 2,
+                    maxLines = textLines(2),
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -342,9 +342,8 @@ private fun StopCard(
     }
 
     newName?.let { text ->
-        AlertDialog(
+        com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
             onDismissRequest = { newName = null },
-            modifier = com.vknxworks.lijnctrl.ui.theme.CtrlDialogModifier,
             title = { Text(stringResource(R.string.rename_stop)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

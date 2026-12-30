@@ -39,7 +39,6 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.TripOrigin
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.HorizontalDivider
@@ -70,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.container
 import com.vknxworks.lijnctrl.data.api.BRUSSELS
 import com.vknxworks.lijnctrl.data.lines.LineInfo
@@ -197,7 +197,7 @@ fun PlanScreen() {
             }
             // One tap: from where you are to Home or Work, leaving now.
             item {
-                Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TwoCards { half ->
                     listOf(
                         Triple(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.HOME, home, Icons.Outlined.Home),
                         Triple(com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.WORK, work, Icons.Outlined.Work),
@@ -206,7 +206,7 @@ fun PlanScreen() {
                             label = stringResource(if (slot == com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.HOME) R.string.go_home else R.string.go_to_work),
                             place = place?.name,
                             icon = icon,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            modifier = half,
                             onGo = {
                                 if (place == null) {
                                     nav.navigate(PickPlaceRoute(forFrom = false, saveAs = slot.name, thenPlan = true))
@@ -230,12 +230,12 @@ fun PlanScreen() {
             val w = work
             if (h != null && w != null) {
                 item {
-                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TwoCards { half ->
                         listOf(h to w, w to h).forEachIndexed { i, (a, b) ->
                             BetweenPlaces(
                                 label = stringResource(if (i == 0) R.string.home_to_work else R.string.work_to_home),
                                 detail = "${a.name} → ${b.name}",
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                modifier = half,
                             ) {
                                 s.from = a.toPoint()
                                 s.to = b.toPoint()
@@ -425,9 +425,8 @@ fun PlanScreen() {
     if (pickTime) {
         val now = (s.time ?: Instant.now()).atZone(BRUSSELS)
         val state = rememberTimePickerState(initialHour = now.hour, initialMinute = now.minute, is24Hour = true)
-        AlertDialog(
+        com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
             onDismissRequest = { pickTime = false },
-            modifier = com.vknxworks.lijnctrl.ui.theme.CtrlDialogModifier,
             confirmButton = {
                 TextButton(onClick = {
                     val day = (s.time ?: Instant.now()).atZone(BRUSSELS).toLocalDate()
@@ -437,7 +436,7 @@ fun PlanScreen() {
                 }) { Text(stringResource(R.string.lock_ok)) }
             },
             dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.cancel)) } },
-            text = { TimePicker(state) },
+            text = { if (com.vknxworks.lijnctrl.ui.components.lowQuestion()) androidx.compose.material3.TimeInput(state) else TimePicker(state) },
         )
     }
 }
@@ -469,12 +468,12 @@ private fun QuickPlace(
                 Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(label, style = MaterialTheme.typography.titleSmall, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                     Text(
                         place ?: stringResource(R.string.tap_to_set),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = textLines(1),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -493,6 +492,13 @@ private fun QuickPlace(
             }
         }
     }
+}
+
+/** Two cards beside each other, equally tall; with large text under each other, or each line would hold only one word. */
+@Composable
+private fun TwoCards(cards: @Composable (Modifier) -> Unit) {
+    if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { cards(Modifier.fillMaxWidth()) }
+    else Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) { cards(Modifier.weight(1f).fillMaxHeight()) }
 }
 
 /** "Home → Work" or "Work → Home": tap to plan between your two saved places, leaving now. */
@@ -516,12 +522,12 @@ private fun BetweenPlaces(
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                 Text(
                     detail,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = textLines(2),
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -542,11 +548,11 @@ private fun HistoryRow(h: com.vknxworks.lijnctrl.data.plan.PlanHistoryEntry, onC
         Icon(Icons.Outlined.History, null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(label(h.from), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label(h.from), style = MaterialTheme.typography.bodyLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             Text(
                 "→ ${label(h.to)}",
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
@@ -585,7 +591,7 @@ private fun EndRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label:
                 point?.name ?: stringResource(R.string.choose_a_place),
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (point == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -641,7 +647,7 @@ fun JourneyCard(j: Journey, onClick: (() -> Unit)?) {
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
             )
         }

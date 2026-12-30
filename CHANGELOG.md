@@ -4,6 +4,20 @@ What changed in each LijnCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.32.2 (2026-12-30)
+
+Checked before this release was published, with a stand-in for De Lijn and Transitous, made-up stops and a made-up position, and without a crash of LijnCtrl. On a Samsung Galaxy S9, with test copies shrunk like the released one that can only reach the stand-in: updated from 0.32.1 with the app lock on, the PIN, the key and the saved stop were kept; the lock was turned off and on again, each with a restart; "Nearby" was loaded again twice in a row and showed its stops; the pages for stops and for planning at the largest text, upright and on its side. On an Android emulator, with such copies: the same loads in "Nearby" with slow answers, also after a new start; "Forgot PIN?" in four languages at the largest text, upright and on its side, was read to its last word; a list of choices was open while the phone changed between light and dark. On an Android emulator, with copies that measure every page: German and French at the largest text, upright and on its side, and German at the normal size on its side. **Not tried:** De Lijn and Transitous themselves, a real position, a real finger, and the route that starts guidance.
+
+### Fixed
+- **A page no longer shows an error because a newer load took its place.** "Nearby" could say that it couldn't load, with a line in English about a "coroutine scope", while the stops were on their way. The other pages that load again by themselves, such as a stop, a line, a trip and the map, got the same repair, found by reading the code.
+- **With large text, the pages of LijnCtrl can be read to their end.** Names of stops and lines, directions, notices and settings get more lines instead of ending in dots, and a departure's time stands on one line. "Alert me" with its minutes, and "Choose lines", can be reached and read whole.
+- With large text, Home and Work, and the two trips between them, stand under each other in the planner, so that their names fit.
+- **With the phone on its side, the map of a route stands beside the route.** With large text there was no room left for the map.
+- With the phone on its side, the list in "Nearby" has more room.
+- With large text, the line about the live position stands above the map instead of over the route. On "Nearby", the hint to zoom in no longer lies under a message.
+- With the phone on its side, or with large text, a question uses more of the screen and scrolls as a whole, so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
+- The bars at the top and bottom of the screen keep readable icons while a list of choices is open.
+
 ## v0.32.1 (2026-12-27)
 
 Checked before this release was published, with a made-up De Lijn and made-up keys. On a Samsung Galaxy S9, a build like the released one, updated from 0.32.0 with the app lock on: the PIN, the key and a saved stop were kept, also after a restart. A wrong PIN, the PIN page on its side in German and Dutch with large text, Cancel and Back while the lock is saved, and both files saved; a file that couldn't be written left nothing behind, and an older file with stops and settings stayed as it was. On an Android emulator: a refused key was asked for once, also over a new start, a turned phone and four background checks, with one notification that went away when the key worked again; a bus alert that was set still went off; a sign-in page in between didn't count as refused. A key that couldn't be saved or removed, a lock that couldn't be turned off, damaged settings, and the pages in English, Dutch, French and German with large text. Exporting the keys over an older file that couldn't be written deleted it with 0.32.0, and no longer does. Not tried: a real key with De Lijn, a real fingerprint (a stand-in was used), and a phone whose storage is really full.

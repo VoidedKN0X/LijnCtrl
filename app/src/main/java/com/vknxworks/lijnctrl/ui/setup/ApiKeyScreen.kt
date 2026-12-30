@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -310,7 +311,7 @@ fun ApiKeyScreen(firstRun: Boolean, unreadable: Boolean, onDone: () -> Unit, onC
 private fun Step(n: Int, text: String) {
     Row(verticalAlignment = Alignment.Top) {
         Box(
-            Modifier.size(26.dp).clip(com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Badge).background(com.vknxworks.lijnctrl.ui.theme.CtrlColors.Accent),
+            Modifier.sizeIn(minWidth = 26.dp, minHeight = 26.dp).clip(com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Badge).background(com.vknxworks.lijnctrl.ui.theme.CtrlColors.Accent),
             contentAlignment = Alignment.Center,
         ) { Text("$n", style = com.vknxworks.lijnctrl.ui.theme.CtrlType.Data, color = com.vknxworks.lijnctrl.ui.theme.CtrlColors.OnAccent, fontWeight = FontWeight.SemiBold) }
         Spacer(Modifier.size(12.dp))

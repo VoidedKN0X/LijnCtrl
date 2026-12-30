@@ -46,6 +46,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.vknxworks.lijnctrl.R
+import com.vknxworks.lijnctrl.ui.components.textLines
 import com.vknxworks.lijnctrl.container
 import com.vknxworks.lijnctrl.data.api.ApiStop
 import com.vknxworks.lijnctrl.data.api.ApiTrip
@@ -142,7 +143,7 @@ fun TripScreen(entity: String, line: String, direction: String, trip: String, da
     // The trip itself and the names of its stops: once.
     LaunchedEffect(attempt) {
         error = null
-        runCatching {
+        com.vknxworks.lijnctrl.ui.components.catchingLoad {
             coroutineScope {
                 val t = async { c.api.trip(lineKey, direction, trip, serviceDate).trips.firstOrNull() }
                 val route = async { runCatching { c.api.lineStops(lineKey, direction) }.getOrDefault(emptyList()) }
@@ -336,7 +337,7 @@ fun TripScreen(entity: String, line: String, direction: String, trip: String, da
                         LineBadge(info, line, large = true)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(info?.description ?: stringResource(R.string.line_x, info?.publicNumber ?: line), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(info?.description ?: stringResource(R.string.line_x, info?.publicNumber ?: line), style = MaterialTheme.typography.bodyMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                             Text(
                                 listOfNotNull(
                                     stringResource(R.string.trip_x, trip),
@@ -380,9 +381,8 @@ fun TripScreen(entity: String, line: String, direction: String, trip: String, da
     }
     if (askAlert) {
         val stopName = fromStop?.let { names[it]?.name } ?: fromStop.orEmpty()
-        androidx.compose.material3.AlertDialog(
+        com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
             onDismissRequest = { askAlert = false },
-            modifier = com.vknxworks.lijnctrl.ui.theme.CtrlDialogModifier,
             title = { Text(stringResource(R.string.alert_me)) },
             text = {
                 Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
@@ -448,12 +448,12 @@ private fun TripStopRow(s: TripStop, first: Boolean, last: Boolean, passed: Bool
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (mine) FontWeight.Bold else FontWeight.Normal,
                 color = if (mine) cs.primary else cs.onSurface,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
                 textDecoration = if (s.cancelled) TextDecoration.LineThrough else null,
             )
             val sub = listOfNotNull(s.town, if (mine) stringResource(R.string.your_stop) else null).joinToString(" · ")
-            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {

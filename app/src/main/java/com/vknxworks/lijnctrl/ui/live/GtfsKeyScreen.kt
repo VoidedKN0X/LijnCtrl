@@ -92,7 +92,7 @@ fun GtfsKeyScreen() {
         checking = true
         error = null
         scope.launch {
-            runCatching { c.live.check(k) }
+            com.vknxworks.lijnctrl.ui.components.catchingLoad { c.live.check(k) }
                 .onSuccess {
                     if (c.gtfsKey.set(k)) {
                         key = ""

@@ -201,7 +201,7 @@ fun DepartureRow(
                     d.destination.ifBlank { stringResource(R.string.unknown_destination) },
                     style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    maxLines = if (stacked) 2 else 1,
+                    maxLines = if (stacked) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                     textDecoration = if (d.cancelled) TextDecoration.LineThrough else null,
                     color = if (d.cancelled) cs.onSurfaceVariant else cs.onSurface,
@@ -211,7 +211,7 @@ fun DepartureRow(
                         stringResource(R.string.via_x, d.vias.joinToString(", ")),
                         style = CtrlType.DataSmall,
                         color = cs.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = textLines(1),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -256,7 +256,7 @@ fun DisruptionMarker(items: List<Disruption>, expanded: Boolean, color: Color, o
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
             color = color,
-            maxLines = if (expanded) 2 else 1,
+            maxLines = textLines(if (expanded) 2 else 1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
@@ -323,7 +323,7 @@ fun DisruptionBanner(item: Disruption, lines: Map<String, LineInfo>, modifier: M
                 if (item.text.isNotBlank()) Text(item.text, style = MaterialTheme.typography.bodyMedium)
                 disruptionPeriod(item)?.let { Text(it, style = CtrlType.Data, color = cs.onSurfaceVariant) }
             } else if (item.text.isNotBlank()) {
-                Text(item.text, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(item.text, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -377,7 +377,7 @@ fun DepartureTime(d: Departure, now: Instant, style: TimeStyle, compact: Boolean
             (if (style == TimeStyle.MINUTES && delay != null && delay != 0L) "$sub · ${clockTime(d.time)}" else sub).uppercase(),
             style = CtrlType.DataSmall,
             color = subColor,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
             textAlign = if (align == Alignment.Start) TextAlign.Start else TextAlign.End,
         )
     }
@@ -427,7 +427,7 @@ fun NextDepartureHero(
                 ).joinToString(" → "),
                 style = MaterialTheme.typography.titleMedium,
                 color = ink,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
                 textDecoration = if (d.cancelled) TextDecoration.LineThrough else null,
                 modifier = Modifier.weight(1f),

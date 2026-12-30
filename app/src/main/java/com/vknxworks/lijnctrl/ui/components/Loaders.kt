@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.net.UnknownHostException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.ensureActive
 import androidx.compose.ui.res.stringResource
 import com.vknxworks.lijnctrl.R
 import com.vknxworks.lijnctrl.str
@@ -54,6 +55,16 @@ fun Throwable.friendlyMessage(): String = when (this) {
     is javax.net.ssl.SSLException -> str(R.string.tls_failed, message ?: str(R.string.certificate_problem))
     is IOException -> message ?: str(R.string.network_error)
     else -> message ?: this::class.simpleName ?: str(R.string.something_went_wrong)
+}
+
+/**
+ * Like runCatching, for a load that a newer one can replace: a load that was called off ends here without a result.
+ * Its cancellation is no fault, and showed as "Couldn't load this" over the newer load.
+ */
+suspend inline fun <T> catchingLoad(block: () -> T): Result<T> {
+    val result = runCatching(block)
+    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+    return result
 }
 
 /** Loads a value once and keeps it for the life of the screen's back stack entry. */
