@@ -17,6 +17,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 <img src=".github/assets/screenshots/2-stop.png" width="200" alt="Stop">
 <img src=".github/assets/screenshots/3-departures.png" width="200" alt="Departures">
 <img src=".github/assets/screenshots/4-search.png" width="200" alt="Search">
+<img src=".github/assets/screenshots/5-stops-light.png" width="200" alt="Stops light">
 </p>
 
 ## Features
