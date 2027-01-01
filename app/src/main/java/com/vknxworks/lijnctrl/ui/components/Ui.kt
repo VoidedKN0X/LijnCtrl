@@ -1,5 +1,11 @@
 package com.vknxworks.lijnctrl.ui.components
 
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import com.vknxworks.lijnctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
@@ -115,6 +121,7 @@ fun TabTitle(
     showProfile: Boolean = true,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    if (keyboardOnItsSide()) return
     val side = if (padded) Gutter else 0.dp
     Column(modifier.fillMaxWidth().padding(start = side, end = side, top = 12.dp, bottom = 10.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -290,6 +297,7 @@ fun <T> ChoiceSheet(
     onPick: (T) -> Unit,
 ) {
     ModalBottomSheet(
+        modifier = panelTop(),
         onDismissRequest = onDismiss,
         containerColor = CtrlColors.Surface,
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
@@ -415,3 +423,16 @@ fun ConfirmDialog(title: String, body: String, confirm: String, onDismiss: () ->
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
+
+/**
+ * The room above a panel. Without it, a panel pads its own top by how near it is to the edge, which changes its height,
+ * which moves it again: one that is almost as tall as the screen never came to rest, and didn't react to taps any more.
+ */
+@Composable
+fun panelTop(): Modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+
+/** The keyboard is open on a phone on its side: there is room for a page's title or for the search field under it, not for both. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }

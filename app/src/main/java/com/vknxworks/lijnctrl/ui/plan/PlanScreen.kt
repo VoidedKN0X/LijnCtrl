@@ -1,5 +1,7 @@
 package com.vknxworks.lijnctrl.ui.plan
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -420,7 +422,7 @@ fun PlanScreen() {
                 }) { Text(stringResource(R.string.lock_ok)) }
             },
             dismissButton = { TextButton(onClick = { pickDate = false }) { Text(stringResource(R.string.cancel)) } },
-        ) { DatePicker(state) }
+        ) { DatePicker(state, Modifier.verticalScroll(rememberScrollState())) }
     }
     if (pickTime) {
         val now = (s.time ?: Instant.now()).atZone(BRUSSELS)

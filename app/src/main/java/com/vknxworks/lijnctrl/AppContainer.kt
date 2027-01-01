@@ -13,6 +13,7 @@ import com.vknxworks.lijnctrl.data.plan.TransitousPlanner
 import com.vknxworks.lijnctrl.data.lines.LineRepository
 import com.vknxworks.lijnctrl.data.lock.LockReset
 import com.vknxworks.lijnctrl.data.lock.LockVault
+import com.vknxworks.lijnctrl.data.lock.SealNow
 import com.vknxworks.lijnctrl.data.settings.SettingsRepository
 import com.vknxworks.lijnctrl.ui.lock.AppLock
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -113,14 +114,15 @@ class AppContainer(val context: Context) {
     /** De Lijn refused the saved key and nothing asks again by itself. Pages that still have a timetable to show say so too. */
     fun apiKeyRefused() = signIns.of(SignIns.API).isRefused
 
-    val apiKey = ApiKeyStore(context, vault, appScope) { signIns.savedAnew(SignIns.API) }
+    private val sealNow = SealNow { vault.enabled }
+    val apiKey = ApiKeyStore(context, vault, sealNow, appScope) { signIns.savedAnew(SignIns.API) }
 
     // The HTTP clients and everything built on them are made the first time they're used (and warmed up in the
     // background at start, see below), not on the main thread while the app is starting.
     val api: DeLijnApi by lazy { DeLijnApi(http, { signIns.of(SignIns.API) }) { apiKey.current() } }
 
     /** The optional GTFS Realtime key (a separate De Lijn subscription), for live vehicle positions. Stored like [apiKey]. */
-    val gtfsKey = ApiKeyStore(context, vault, appScope, "gtfs_key") { signIns.savedAnew(SignIns.GTFS) }
+    val gtfsKey = ApiKeyStore(context, vault, sealNow, appScope, "gtfs_key") { signIns.savedAnew(SignIns.GTFS) }
     val live: com.vknxworks.lijnctrl.data.live.LiveVehicles by lazy { com.vknxworks.lijnctrl.data.live.LiveVehicles(http, { signIns.of(SignIns.GTFS) }) { gtfsKey.current() } }
     val lines: LineRepository by lazy { LineRepository(context, api, dataKeys) }
     /** Day timetables of saved stops, kept encrypted in the cache folder for a few hours (see [com.vknxworks.lijnctrl.data.departures.TimetableCache]). */
@@ -171,7 +173,7 @@ class AppContainer(val context: Context) {
      * on, when one of them can't be saved that way: it would be lost with the lock.
      */
     suspend fun disableLock() = withContext(Dispatchers.Default) {
-        vault.turnOff({
+        sealNow.turnOff(vault, {
             // Each on its own: what can't be saved now either is sealed at the next unlock.
             runCatching { apiKey.seal() }
             runCatching { gtfsKey.seal() }

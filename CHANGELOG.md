@@ -4,6 +4,18 @@ What changed in each LijnCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.32.3 (2027-01-01)
+
+CHECKED
+
+### Fixed
+- **Searching on a phone on its side.** The page's title makes way for the search field while the keyboard is open. The same goes for picking a place for a trip and for the stops of a town.
+- **With the keyboard open on a phone on its side, a question keeps its field in sight,** and its buttons come right after it, one swipe away.
+- Renaming a saved stop goes on when the phone is turned. The question went away when the stop itself was no longer on the screen.
+- With the phone on its side, the calendar of the planner scrolls.
+- In the light theme, a switch that is on is easier to see: it has a darker colour.
+- Saving an API key in the same moment as the app lock is turned off could leave that key sealed with a lock that was gone, so that you had to enter it again. Found by reading the code.
+
 ## v0.32.2 (2026-12-30)
 
 Checked before this release was published, with a stand-in for De Lijn and Transitous, made-up stops and a made-up position, and without a crash of LijnCtrl. On a Samsung Galaxy S9, with test copies shrunk like the released one that can only reach the stand-in: updated from 0.32.1 with the app lock on, the PIN, the key and the saved stop were kept; the lock was turned off and on again, each with a restart; "Nearby" was loaded again twice in a row and showed its stops; the pages for stops and for planning at the largest text, upright and on its side. On an Android emulator, with such copies: the same loads in "Nearby" with slow answers, also after a new start; "Forgot PIN?" in four languages at the largest text, upright and on its side, was read to its last word; a list of choices was open while the phone changed between light and dark. On an Android emulator, with copies that measure every page: German and French at the largest text, upright and on its side, and German at the normal size on its side. **Not tried:** De Lijn and Transitous themselves, a real position, a real finger, and the route that starts guidance.

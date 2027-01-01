@@ -169,6 +169,14 @@ fun StopsScreen() {
 
     val savedLines by c.favourites.lines.collectAsStateWithLifecycle()
 
+    // In memory only, and still there after a page opened from outside lay on top. Null: not renaming. Asked by the page, not by
+    // the stop's card: that can leave the screen when the phone is turned, and took the question with it.
+    val page = rememberEditorPage()
+    var naming by remember(page) { page.keep("name") { mutableStateOf<Pair<StopKey, String>?>(null) } }
+    naming?.let { (key, text) ->
+        saved.firstOrNull { it.key == key }?.let { stop -> RenameQuestion(stop, text, { naming = key to it }, { naming = null }) }
+    }
+
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TabTitle(stringResource(R.string.tab_stops))
         if (savedLines.isNotEmpty()) SavedLinesRow(savedLines)
@@ -207,6 +215,7 @@ fun StopsScreen() {
                         index = saved.indexOf(stop),
                         count = saved.size,
                         onOpen = { nav.stop(stop.entity, stop.number, stop.title) },
+                        onRename = { naming = stop.key to stop.nickname.orEmpty() },
                     )
                 }
                 item { UpdatedLine(updated, Modifier.fillMaxWidth().padding(4.dp)) }
@@ -235,16 +244,13 @@ private fun StopCard(
     index: Int,
     count: Int,
     onOpen: () -> Unit,
+    onRename: () -> Unit,
 ) {
     val c = LocalContext.current.container
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     var menu by remember { mutableStateOf(false) }
-    // In memory only, and still there after a page opened from outside lay on top. Null: not renaming.
-    val page = rememberEditorPage()
-    var newName by remember(page, stop.key) { page.keep("name ${stop.key}") { mutableStateOf<String?>(null) } }
-
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // The stop: its number (mono label) and name, tap to open it; the menu sits on the right.
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
@@ -272,7 +278,7 @@ private fun StopCard(
                     DropdownMenuItem(colors = com.vknxworks.lijnctrl.ui.components.ctrlMenuItemColors(),
                         text = { Text(stringResource(R.string.rename)) },
                         leadingIcon = { Icon(Icons.Outlined.Edit, null) },
-                        onClick = { menu = false; newName = stop.nickname.orEmpty() },
+                        onClick = { menu = false; onRename() },
                     )
                     if (index > 0) DropdownMenuItem(colors = com.vknxworks.lijnctrl.ui.components.ctrlMenuItemColors(),
                         text = { Text(stringResource(R.string.move_up)) },
@@ -340,30 +346,6 @@ private fun StopCard(
             }
         }
     }
-
-    newName?.let { text ->
-        com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
-            onDismissRequest = { newName = null },
-            title = { Text(stringResource(R.string.rename_stop)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.rename_stop_body, stop.name), style = MaterialTheme.typography.bodyMedium)
-                    OutlinedTextField(
-                        text,
-                        { newName = it.take(40) },
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.name)) },
-                        shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Control,
-                        colors = com.vknxworks.lijnctrl.ui.components.ctrlFieldColors(),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { newName = null; scope.launch { c.favourites.rename(stop.key, text) } }) { Text(stringResource(R.string.save)) }
-            },
-            dismissButton = { TextButton(onClick = { newName = null }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
 }
 
 /** Your saved lines, as badges that open the line's page. */
@@ -385,4 +367,31 @@ private fun SavedLinesRow(saved: List<com.vknxworks.lijnctrl.data.favourites.Sav
             )
         }
     }
+}
+
+@Composable
+private fun RenameQuestion(stop: SavedStop, text: String, onText: (String) -> Unit, onDone: () -> Unit) {
+    val c = LocalContext.current.container
+    val scope = rememberCoroutineScope()
+    com.vknxworks.lijnctrl.ui.components.CtrlAlertDialog(
+        onDismissRequest = onDone,
+        title = { Text(stringResource(R.string.rename_stop)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.rename_stop_body, stop.name), style = MaterialTheme.typography.bodyMedium)
+                OutlinedTextField(
+                    text,
+                    { onText(it.take(40)) },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.name)) },
+                    shape = com.vknxworks.lijnctrl.ui.theme.CtrlShapes.Control,
+                    colors = com.vknxworks.lijnctrl.ui.components.ctrlFieldColors(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onDone(); scope.launch { c.favourites.rename(stop.key, text) } }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.cancel)) } },
+    )
 }

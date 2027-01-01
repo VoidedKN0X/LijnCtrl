@@ -1,5 +1,8 @@
 package com.vknxworks.lijnctrl.ui.search
 
+import com.vknxworks.lijnctrl.ui.components.keyboardOnItsSide
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.Spacer
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,7 +55,8 @@ fun TownScreen(number: String, name: String) {
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
-        topBar = { ScreenTopBar(name) },
+        // On its side with the keyboard open there is room for the title or for the field, not for both.
+        topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else ScreenTopBar(name) },
     ) { padding ->
         LoadContent(loader, Modifier.padding(padding)) { all ->
             val f = TownRepository.fold(filter.trim())

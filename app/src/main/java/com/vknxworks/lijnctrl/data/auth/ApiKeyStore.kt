@@ -3,6 +3,7 @@ package com.vknxworks.lijnctrl.data.auth
 import java.io.IOException
 import android.content.Context
 import com.vknxworks.lijnctrl.data.lock.LockVault
+import com.vknxworks.lijnctrl.data.lock.SealNow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -22,6 +23,8 @@ import kotlinx.coroutines.launch
 class ApiKeyStore(
     context: Context,
     private val vault: LockVault,
+    /** Whether a key that is written now is sealed with the PIN. Asked only under [loadLock]. */
+    private val sealNow: SealNow,
     scope: CoroutineScope,
     name: String = "api_key",
     /** Another key was saved, or this one removed. */
@@ -47,6 +50,7 @@ class ApiKeyStore(
      */
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
+    /** Held from asking [sealNow] until the key is written: turning the lock off can't come in between. */
     private val loadLock = Any()
 
     init {
@@ -117,25 +121,27 @@ class ApiKeyStore(
 
     /** False: the key couldn't be removed, and is still there. */
     fun clear(): Boolean {
-        ensureLoaded()
-        if (!write(null)) return false
-        _key.value = null
+        synchronized(loadLock) {
+            ensureLoaded()
+            if (!write(null)) return false
+            _key.value = null
+        }
         onChanged()
         return true
     }
 
     /** The app lock was just turned on: seal the key with the PIN from now on. */
-    fun seal() {
+    fun seal(): Unit = synchronized(loadLock) {
         ensureLoaded()
         val plain = _key.value ?: return
-        vault.seal(plain)?.let(::write)
+        if (sealNow()) vault.seal(plain)?.let(::write)
     }
 
     /**
      * The app lock is being turned off (the vault is still open): back to Keystore-only encryption. Throws when that isn't
      * on the disk: without the lock the sealed key would be lost.
      */
-    fun unseal() {
+    fun unseal(): Unit = synchronized(loadLock) {
         ensureLoaded()
         val s = stored() ?: return
         // Not sealed with the lock: nothing of it goes.
@@ -147,13 +153,13 @@ class ApiKeyStore(
     }
 
     /** Locked: the readable key leaves memory. */
-    fun onLocked() {
+    fun onLocked(): Unit = synchronized(loadLock) {
         ensureLoaded()
         if (vault.enabled) _key.value = null
     }
 
     /** Unlocked: read the key again, and seal it if it somehow isn't sealed yet. */
-    fun onUnlocked() {
+    fun onUnlocked(): Unit = synchronized(loadLock) {
         ensureLoaded()
         val s = stored() ?: return
         if (LockVault.isSealed(s)) {
@@ -161,7 +167,7 @@ class ApiKeyStore(
         } else {
             val plain = KeystoreCrypto.decrypt(s.removePrefix(KS_PREFIX))
             _key.value = plain
-            if (plain != null && vault.enabled) vault.seal(plain)?.let(::write)
+            if (plain != null && sealNow()) vault.seal(plain)?.let(::write)
         }
     }
 
@@ -174,10 +180,20 @@ class ApiKeyStore(
          * written the others get back what they had. False: nothing changed.
          */
         fun setAll(keys: List<Pair<ApiKeyStore, String>>): Boolean {
+            if (!held(keys.map { it.first }) { writeAll(keys) }) return false
+            for ((store, _) in keys) store.onChanged()
+            return true
+        }
+
+        /** Runs [then] with every one of [stores] held, in the order given. */
+        private fun held(stores: List<ApiKeyStore>, then: () -> Boolean): Boolean =
+            if (stores.isEmpty()) then() else synchronized(stores.first().loadLock) { held(stores.drop(1), then) }
+
+        private fun writeAll(keys: List<Pair<ApiKeyStore, String>>): Boolean {
             val ready = keys.map { (store, key) ->
                 store.ensureLoaded()
                 // With the lock on, only sealed with the PIN: not when the app was locked meanwhile.
-                val sealed = if (store.vault.enabled) store.vault.seal(key) else runCatching { KS_PREFIX + KeystoreCrypto.encrypt(key) }.getOrNull()
+                val sealed = if (store.sealNow()) store.vault.seal(key) else runCatching { KS_PREFIX + KeystoreCrypto.encrypt(key) }.getOrNull()
                 Triple(store, key, sealed ?: return false)
             }
             val before = mutableListOf<Pair<ApiKeyStore, String?>>()
@@ -191,7 +207,6 @@ class ApiKeyStore(
             for ((store, key, _) in ready) {
                 store._hasKey.value = true
                 store._key.value = key
-                store.onChanged()
                 // Locked while this was being saved: the readable key doesn't stay in memory.
                 if (store.vault.enabled && !store.vault.isOpen) store._key.value = null
             }

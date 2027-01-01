@@ -1,5 +1,7 @@
 package com.vknxworks.lijnctrl.ui.plan
 
+import com.vknxworks.lijnctrl.ui.components.keyboardOnItsSide
+import androidx.compose.foundation.layout.statusBarsPadding
 import com.vknxworks.lijnctrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -141,7 +143,9 @@ fun PickPlaceScreen(forFrom: Boolean, saveAs: String? = null, thenPlan: Boolean 
         contentWindowInsets = WindowInsets(0),
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
-            ScreenTopBar(
+            // On its side with the keyboard open there is room for the title or for the field, not for both.
+            if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding())
+            else ScreenTopBar(
                 stringResource(
                     when (slot) {
                         com.vknxworks.lijnctrl.data.plan.SavedPlacesRepository.Slot.HOME -> R.string.set_home
