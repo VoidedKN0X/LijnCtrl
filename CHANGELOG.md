@@ -6,13 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.32.3 (2027-01-01)
 
-CHECKED
+Checked before this release was published, with a made-up De Lijn on the test computer, made-up keys and stops, and builds shrunk like the released one that can't reach the internet, without a crash of LijnCtrl. **On a Samsung Galaxy S9:** updated from 0.32.2 with the app lock on and both keys saved, where the PIN, the keys and the saved stop were kept; the live vehicle key changed while LijnCtrl was being left and locked; the lock turned off and on again, each with a restart. After every step the made-up server was asked with the right keys. Stops and Plan with the largest text, upright and on its side. **On an Android emulator:** every field with the keyboard open, upright and on its side, in English, and in German with the largest text on its side; renaming a saved stop while the phone is turned, the calendar and the clock of the planner on its side, and a switch in the light theme, each in 0.32.2 and in this version; five settings changed and still there after a restart; saved stops and settings exported and read in again; the API keys exported with a password and read again, and refused with a wrong one; the panel for the distance of nearby stops with text at normal size to the largest, tapped, pulled and closed with Back; 32 pages, panels and questions gone through with a measuring build, in German upright and on its side and in French upright with the largest text, and in German on its side with the normal one. **Not tried:** a real finger, TalkBack, and De Lijn's own servers.
 
 ### Fixed
 - **Searching on a phone on its side.** The page's title makes way for the search field while the keyboard is open. The same goes for picking a place for a trip and for the stops of a town.
 - **With the keyboard open on a phone on its side, a question keeps its field in sight,** and its buttons come right after it, one swipe away.
-- Renaming a saved stop goes on when the phone is turned. The question went away when the stop itself was no longer on the screen.
-- With the phone on its side, the calendar of the planner scrolls.
+- Turning the phone while you rename a saved stop no longer closes the keyboard.
+- With the phone on its side, the calendar of the planner scrolls. The first and last days of a month were hidden or lay under its buttons.
 - In the light theme, a switch that is on is easier to see: it has a darker colour.
 - Saving an API key in the same moment as the app lock is turned off could leave that key sealed with a lock that was gone, so that you had to enter it again. Found by reading the code.
 
